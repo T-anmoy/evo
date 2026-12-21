@@ -41,8 +41,10 @@ document.querySelectorAll('[data-dish-marquee]').forEach(marquee => {
     const heading = (rtl ? 1 : -1) * (index === 0 ? 1 : -1);
     const { duration } = flow.effect.getComputedTiming();
     const wanted = view.left + (view.width - tile.width) / 2 - tile.left;
-    const progress = (flow.currentTime % duration) / duration + wanted / (heading * track.offsetWidth / 2);
-    flow.currentTime = duration * Math.min(0.999999, Math.max(0, progress));
+    const loop = track.offsetWidth / 2;
+    const progress = (flow.currentTime % duration) / duration + wanted / (heading * loop);
+    // Stop a few pixels short of the end: one more frame could start the loop over.
+    flow.currentTime = duration * Math.min(1 - 3 / loop, Math.max(0, progress));
   }));
 
   marquee.classList.add('is-offscreen');

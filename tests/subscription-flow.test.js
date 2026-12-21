@@ -235,17 +235,24 @@ test('expired draft returns to a fresh review and requires payment terms again',
  } finally { app._router.stack.splice(app._router.stack.indexOf(layer),1); }
 });
 
-test('school menus expose all four categories with localized empty states', async()=>{
- for(const prefix of ['', '/ar']) {
-  const r=await request(prefix+'/parents?school=the-english-school');
+test('school menus show a tab for each category that has dishes and none for an empty one', async()=>{
+ for(const route of ['/parents?school=the-english-school','/ar/parents?school=the-english-school','/corporate-meals','/ar/corporate-meals','/menu']) {
+  const r=await request(route);
   assert.equal(r.status,200);
-  for(const category of ['main','side','drink','snack']) {
-   assert.match(r.body,new RegExp('id="school-3-tab-'+category+'"'));
-   assert.match(r.body,new RegExp('id="school-3-panel-'+category+'"'));
+  for(const category of ['main','side','drink']) {
+   assert.match(r.body,new RegExp('id="school-(3|corporate)-tab-'+category+'"'));
+   assert.match(r.body,new RegExp('id="school-(3|corporate)-panel-'+category+'"'));
   }
-  assert.match(r.body, prefix ? /لا تتوفر خيارات/ : /No Snack options are listed/);
-  assert.doesNotMatch(r.body,/schoolMenu\.categoryEmpty/);
+  assert.doesNotMatch(r.body,/-(tab|panel)-snack"/,route);
  }
+});
+
+test('each menu card carries a toggle only when the dish has two portions, Junior first', async()=>{
+ const items=db.getSchoolMenuItems(3);const page=await request('/menu');
+ const two=items.filter(m=>m.nutrition.length===2).length;
+ assert.equal((page.body.match(/class="portion-toggle"/g)||[]).length,two);
+ assert.equal((page.body.match(/data-portion="Junior" aria-pressed="true"/g)||[]).length,two);
+ assert.equal((page.body.match(/class="portion-only"/g)||[]).length,items.length-two);
 });
 
 test('live catalogue exactly matches every source dish and audience, with local images',()=>{
@@ -297,7 +304,7 @@ test('every live menu dish renders on English and Arabic pages without the remov
   assert.equal((page.body.match(/data-menu-name=/g)||[]).length,expected.length);
   for(const item of expected) {
    assert.ok(page.body.includes(`data-menu-name="${escape(item.name)}"`),item.name);
-   assert.ok(page.body.includes(`src="${item.source_image}"`),item.source_image);
+   assert.ok(page.body.includes(`src="${item.source_image.replace('/live/','/thumbs/')}"`),item.source_image);
   }
   assert.doesNotMatch(page.body,/Listed on EVO360|Nutrition, ingredients and allergen details have not been supplied|مدرج على EVO360|schoolMenu\.sourceDetails/);
  }
@@ -380,7 +387,7 @@ test('all published audience portions have labelled estimates and verified recor
  // Independent check: 140g pasta + 65g roasted breast + 60g tomato sauce + 5g oil.
  assert.deepEqual([pasta.serving_g,pasta.calories,pasta.protein,pasta.carbs,pasta.fat],[270,365,28,44,8]);
  const noDrink=items.find(m=>m.name==='No Drink');assert.ok(noDrink.nutrition.every(p=>p.calories===0&&p.serving_g===0));
- const page=await request('/menu?school=the-english-school');assert.match(page.body,/Estimated nutrition/);assert.match(page.body,/Assumed portion/);
+ const page=await request('/menu?school=the-english-school');assert.match(page.body,/nutrition-tag--estimated">Estimated</);assert.equal((page.body.match(/Based on an assumed recipe/g)||[]).length,1);
  const item=items[0];const {importNutrition}=require('../db/nutrition');
  try{
   importNutrition(sql,[{source_key:item.source_key,audience:'Junior',serving_g:250,calories:345,protein:25,carbs:40,fat:10,source_reference:'Test approved recipe',verified_by:'Test reviewer',verified_at:'2026-10-19'}]);

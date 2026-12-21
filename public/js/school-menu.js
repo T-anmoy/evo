@@ -33,6 +33,21 @@
     const search = filters.querySelector('[data-menu-search]');
     const audience = filters.querySelector('[data-menu-audience]');
     filters.hidden = false;
+    // One portion at a time on each card, chosen by the card's own toggle.
+    const showPortion = (card, wanted) => {
+      const portions = [...card.querySelectorAll('[data-nutrition-audience]')];
+      const shown = portions.find(portion => portion.dataset.nutritionAudience === wanted) || portions[0];
+      portions.forEach(portion => { portion.hidden = portion !== shown; });
+      card.querySelectorAll('[data-portion]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.portion === shown.dataset.nutritionAudience)));
+    };
+    const allCards = [...component.querySelectorAll('[data-menu-name]')];
+    component.classList.add('is-enhanced');
+    component.querySelectorAll('.portion-toggle').forEach(toggle => { toggle.hidden = false; });
+    component.addEventListener('click', event => {
+      const button = event.target.closest('[data-portion]');
+      if (button) showPortion(button.closest('[data-menu-name]'), button.dataset.portion);
+    });
+    allCards.forEach(card => showPortion(card));
     filters.addEventListener('submit', event => event.preventDefault());
     const filter = () => {
       const query = search.value.trim().toLocaleLowerCase();
@@ -43,7 +58,6 @@
         cards.forEach(card => {
           card.hidden = !card.dataset.menuName.toLocaleLowerCase().includes(query) ||
             (audience.value !== '' && !JSON.parse(card.dataset.menuAudiences).includes(audience.value));
-          card.querySelectorAll('[data-nutrition-audience]').forEach(portion => { portion.hidden = audience.value !== '' && portion.dataset.nutritionAudience !== audience.value; });
           if (!card.hidden) count++;
         });
         tab.querySelector('.menu-count').textContent = count;
@@ -51,7 +65,7 @@
       });
     };
     search.addEventListener('input', filter);
-    audience.addEventListener('change', filter);
+    audience.addEventListener('change', () => { allCards.forEach(card => showPortion(card, audience.value)); filter(); });
     const select = (index, focus = false) => tabs.forEach((tab, i) => {
       const active = i === index, panel = document.getElementById(tab.getAttribute('aria-controls'));
       tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;

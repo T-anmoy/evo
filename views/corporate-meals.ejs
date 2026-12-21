@@ -28,7 +28,7 @@
   <a href="<%= locale === 'ar' ? '/ar' : '' %>/how-it-works" class="btn btn-outline"><%= t('corporate.howBookingWorks') %></a>
 </div></section>
 
-<section class="section on-tint" id="corporate-menu"><div class="wrap">
+<section class="section on-tint" id="corporate-menu"><div class="wrap-wide">
   <div class="section-head"><h2><%= t('corporate.menuHeading') %></h2></div>
   <%- include('partials/school-menu', {school: {id: 'corporate'}, groups, corporateMenu: true}) %>
 </div></section>

@@ -1,4 +1,4 @@
-<% const menuGroups = ['main', 'side', 'drink', 'snack'].map(category => groups.find(group => group.category === category) || { category, items: [] }); %>
+<% /* A category with no dishes gets no tab; one emptied by a search keeps it. */ const menuGroups = ['main', 'side', 'drink', 'snack'].map(category => groups.find(group => group.category === category)).filter(group => group?.items.length); %>
 <div class="school-menu-component" data-school-tabs>
   <form class="school-menu-filters" role="search" hidden>
     <div class="field"><label for="menu-search-<%= school.id %>"><%= t('schoolMenu.search') %></label><input type="search" id="menu-search-<%= school.id %>" data-menu-search placeholder="<%= t('schoolMenu.searchPlaceholder') %>"></div>
@@ -13,9 +13,8 @@
     </div>
     <% menuGroups.forEach(group => { %><section class="school-category-panel" id="school-<%= school.id %>-panel-<%= group.category %>" aria-labelledby="school-<%= school.id %>-heading-<%= group.category %>" tabindex="0">
       <h3 id="school-<%= school.id %>-heading-<%= group.category %>"><%= t('schoolMenu.categories.'+group.category) %></h3>
-      <% if (!group.items.length) { %>
-        <p class="school-category-empty"><%= t('schoolMenu.categoryEmpty', { category: t('schoolMenu.categories.'+group.category) }) %></p>
-      <% } else { %><div class="school-dish-grid"><% group.items.forEach(m => { %><%- include('food-card', {m, variant:'school'}) %><% }) %></div><% } %>
+      <div class="school-dish-grid"><% group.items.forEach(m => { %><%- include('food-card', {m, variant:'school'}) %><% }) %></div>
     <p class="school-filter-empty" hidden><%= t('schoolMenu.noResults') %></p>
     </section><% }) %>
+  <% if (menuGroups.some(group => group.items.some(m => (m.nutrition || []).some(p => p.estimated)))) { %><p class="nutrition-estimate-note"><%= t('schoolMenu.estimateNote') %></p><% } %>
 </div>

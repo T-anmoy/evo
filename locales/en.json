@@ -1087,7 +1087,6 @@
       "drink": "Drinks",
       "snack": "Snack"
     },
-    "categoryEmpty": "No {category} options are listed for this school yet. Please check back for menu updates.",
     "search": "Find a dish",
     "searchPlaceholder": "Search the menu…",
     "audience": "Student menu",
@@ -1097,12 +1096,11 @@
       "Senior": "Senior"
     },
     "noResults": "No dishes match your search. Try another name or student menu.",
-    "estimatedNutrition": "Estimated nutrition",
     "estimateNote": "Based on an assumed recipe and portion. Actual values may differ.",
-    "assumedPortion": "Assumed portion",
     "seeMenu": "See the menu",
     "estimated": "Estimated",
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "portionFor": "Portion for {dish}"
   },
   "payments": {
     "inactive": "Online payment is not active yet. No money has been taken.",
