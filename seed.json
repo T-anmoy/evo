@@ -16,7 +16,7 @@
       "parentId": 1,
       "name": "Ahmed",
       "civilId": "289011234567",
-      "school": "Kuwait English School",
+      "school": "The English School",
       "class": "Grade 3",
       "section": "B",
       "gender": "Male",
@@ -28,7 +28,7 @@
       "parentId": 1,
       "name": "Sara",
       "civilId": "295042198765",
-      "school": "American Creativity Academy",
+      "school": "The English School",
       "class": "Grade 1",
       "section": "A",
       "gender": "Female",
@@ -127,7 +127,7 @@
   "schoolAdmins": [
     {
       "id": 1,
-      "school": "Kuwait English School",
+      "school": "The English School",
       "name": "Fatima Al-Sabah",
       "email": "admin@kes.evomeals.demo",
       "passwordHash": "$2a$10$s8mu0b405gWy55AxRb2PP.U0Ug1VZAjV6t3EzZzjYxrHF.DsAZYqi",
@@ -146,29 +146,6 @@
     }
   ],
   "schools": [
-    {
-      "id": 1,
-      "slug": "kuwait-english-school",
-      "name": "Kuwait English School",
-      "dailyRateKWD": 2,
-      "menuItemIds": [
-        1,
-        2,
-        4,
-        5
-      ]
-    },
-    {
-      "id": 2,
-      "slug": "american-creativity-academy",
-      "name": "American Creativity Academy",
-      "dailyRateKWD": 2,
-      "menuItemIds": [
-        2,
-        3,
-        4
-      ]
-    },
     {
       "id": 3,
       "slug": "the-english-school",

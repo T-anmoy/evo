@@ -47,6 +47,7 @@ const logger = pino({
 
 const app = express();
 app.locals.getSchools = db.getSchools;
+app.locals.isActiveSchool = name => Boolean(db.getSchoolByName(name));
 const PORT = process.env.PORT || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
@@ -168,7 +169,11 @@ app.use((req, res, next) => {
 
   const requestedSchool = db.getSchoolBySlug(req.query.school);
   if (requestedSchool) req.session.selectedSchool = requestedSchool.slug;
-  let selectedSchool = db.getSchoolBySlug(req.session.selectedSchool);
+  // With one active school there is nothing to choose: it is always selected,
+  // and every selector is hidden. A second active school brings them back.
+  const activeSchools = db.getSchools();
+  res.locals.multipleSchools = activeSchools.length > 1;
+  let selectedSchool = activeSchools.length === 1 ? activeSchools[0] : db.getSchoolBySlug(req.session.selectedSchool);
   if (!selectedSchool && req.session.parentId) {
     selectedSchool = db.getSchoolByName(db.getStudentsByParent(req.session.parentId)[0]?.school);
   }
@@ -849,9 +854,14 @@ app.post('/students', requireAuth, (req, res) => {
   const { id, name, civilId, school, class: klass, section, gender, allergies } = req.body;
   if (id && db.findStudentById(Number(id))?.parentId !== parent.id) return res.status(404).render('404', { parentId: parent.id });
   const string = value => typeof value === 'string' ? value.trim() : '';
+  const existingStudent = id ? db.findStudentById(Number(id)) : null;
+  const schools = db.getSchools();
+  // The form has no school field when only one school is active. A child whose
+  // school was withdrawn must still choose explicitly, so that case is not filled in.
+  const automaticSchool = schools.length === 1 && school === undefined && (!existingStudent || isValidSchool(existingStudent.school));
   const fields = {
     name: string(name),
-    school, class: string(klass), section: string(section),
+    school: automaticSchool ? schools[0].name : school, class: string(klass), section: string(section),
     gender, allergies: string(allergies)
   };
 
@@ -870,7 +880,7 @@ app.post('/students', requireAuth, (req, res) => {
   // school is a <select> offering only the known set — re-check the
   // posted value is actually one of them, since a direct POST can send
   // anything regardless of what the dropdown offered.
-  if (!isValidSchool(school)) return rerenderWithError({ school: t('students.errSchool') });
+  if (!isValidSchool(fields.school)) return rerenderWithError({ school: t('students.errSchool') });
   if (!isValidClass(klass)) return rerenderWithError({ class: t('students.errClass') });
   if (!isValidSection(section)) return rerenderWithError({ section: t('students.errSection') });
   if (!isValidAllergies(allergies)) return rerenderWithError({ allergies: t('students.errAllergies') });
@@ -890,7 +900,7 @@ app.post('/students', requireAuth, (req, res) => {
 
 app.get('/menu', requireAuth, (req, res) => {
   const schools = db.getSchools();
-  const selectedSchool = db.getSchoolBySlug(req.query.school);
+  const selectedSchool = schools.length === 1 ? schools[0] : db.getSchoolBySlug(req.query.school);
   res.render('menu', { schools, selectedSchool, groups: selectedSchool ? db.getMenuForSchool(selectedSchool.id) : [], parentId: req.session.parentId });
 });
 

@@ -3,8 +3,9 @@
 <head><%- include('partials/head', { title: t('meta.booking.title') }) %></head>
 <body><%- include('partials/appnav', { active: 'booking' }) %>
 <main class="page subscription-page" id="main-content">
-  <div class="page-head"><h1><%= t('subscription.titles.meals') %></h1><p><%= student.name %> · <%= student.school %></p></div>
+  <div class="page-head"><h1><%= t('subscription.titles.meals') %></h1><p><%= student.name %> · <%= isActiveSchool(student.school) ? student.school : t('students.schoolNeeded') %></p></div>
   <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+  <% if (!isActiveSchool(student.school)) { %><div class="alert alert-info"><%= t('students.schoolNeededHint') %> <a href="/students/<%= student.id %>/edit"><%= t('students.chooseSchool') %></a></div><% } %>
   <% if (saved) { %><div class="alert alert-success" role="status"><%= t('subscription.saved') %></div><% } %>
   <p><%= t('subscription.changeNote') %></p><p class="hint"><%= t('subscription.cutoffNote') %></p>
   <form method="GET" class="month-switch"><div class="field"><label for="month"><%= t('subscription.month') %></label><select id="month" name="month"><% months.forEach(value=>{ %><option value="<%= value %>" <%= value===month?'selected':'' %>><%= fmtMonth(value,locale) %></option><% }) %></select></div><button class="btn btn-outline"><%= t('subscription.showMonth') %></button></form>

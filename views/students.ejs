@@ -35,7 +35,7 @@
             <div class="avatar"><%= s.name.charAt(0) %></div>
             <div class="student-meta">
               <strong><%= s.name %></strong><% if (s.allergies) { %><details class="student-notes"><summary><%= t('students.hasAllergiesLabel') %></summary><p><%= s.allergies %></p><small><%= t('students.hintAllergies') %></small></details><% } %>
-              <span><%= s.school %> · <%= s.class %><%= s.section ? '-' + s.section : '' %> · ID <bdi><%= maskCivilId(s.civilId) %></bdi></span>
+              <span><%= isActiveSchool(s.school) ? s.school : t('students.schoolNeeded') %> · <%= s.class %><%= s.section ? '-' + s.section : '' %> · ID <bdi><%= maskCivilId(s.civilId) %></bdi></span>
             </div>
             <a href="/students/<%= s.id %>/edit" class="btn btn-outline btn-sm"><%= t('students.edit') %></a>
           </div>

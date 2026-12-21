@@ -37,16 +37,23 @@
            const lastStudent = students.length ? students.reduce((a, b) => (b.id > a.id ? b : a)) : null;
            const defaultSchool = editing ? editing.school : (lastStudent ? lastStudent.school : null);
         %>
+        <% // One active school is applied on the server. A child whose school was
+           // withdrawn still gets the field, because that choice is the parent's.
+           const schoolWithdrawn = Boolean(editing && editing.id && !isActiveSchool(editing.school)); %>
+        <% if (multipleSchools || schoolWithdrawn) { %>
         <div class="field <%= se.school ? 'invalid' : '' %>">
           <label for="students-school"><%= t('students.labelSchool') %></label>
-          <select id="students-school" name="school" required aria-describedby="students-school-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.school) ? 'true' : 'false' %>">
+          <select id="students-school" name="school" required data-validate="required" aria-describedby="students-school-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.school) ? 'true' : 'false' %>">
+            <% if (schoolWithdrawn) { %><option value=""><%= t('students.chooseSchool') %></option><% } %>
             <% getSchools().map(school => school.name).forEach(s => { %>
               <option value="<%= s %>" <%= defaultSchool === s ? 'selected' : '' %>><%= s %></option>
             <% }) %>
           </select>
+          <% if (schoolWithdrawn) { %><div class="hint"><%= t('students.schoolNeededHint') %></div><% } %>
           <% if (!editing && lastStudent) { %><div class="hint"><%= t('students.hintDefaultSchool', { name: lastStudent.name }) %></div><% } %>
           <div class="field-error" id="students-school-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= se.school || t('common.valRequired') %></span></div>
         </div>
+        <% } %>
         <div class="form-row">
           <div class="field <%= se.class ? 'invalid' : '' %>">
             <label for="students-class"><%= t('students.labelClass') %></label>

@@ -34,7 +34,7 @@ test('happy path saves daily choices, confirms payment once, and refuses overlap
  await request('/booking/meals?month='+month);await ready();
  const paid=await request('/booking/pay',{token,totalKWD:'0.001'});assert.equal(paid.status,302,paid.body);assert.match(paid.location,/\/booking\/confirmation\/\d+/);
  const id=Number(paid.location.split('/').pop());const sub=db.getSubscription(id,1);
- assert.equal(sub.total_kwd,dates.length*db.getSchoolDailyRate('Kuwait English School'));assert.ok(db.getSubscriptionMeals(id).every(m=>m.menu_item_id===liveMain[3].id));
+ assert.equal(sub.total_kwd,dates.length*db.getSchoolDailyRate('The English School'));assert.ok(db.getSubscriptionMeals(id).every(m=>m.menu_item_id===liveMain[3].id));
  assert.equal((await request(paid.location)).status,200);
  assert.equal((await request('/booking/pay',{token})).location,paid.location);
  assert.equal(db.getSubscriptions(1).length,before+1);
@@ -45,11 +45,11 @@ test('happy path saves daily choices, confirms payment once, and refuses overlap
 });
 test('changed database price returns to review with no payment',async()=>{
  await begin(String(priceStudent.id));await ready();const before=db.getSubscriptions(1).length;
- sql.prepare("UPDATE schools SET daily_rate_kwd=3 WHERE id=2").run();
+ sql.prepare("UPDATE schools SET daily_rate_kwd=3 WHERE id=3").run();
  const response=await request('/booking/pay',{token});assert.equal(response.location,'/booking/review');assert.equal(db.getSubscriptions(1).length,before);
  const review=await request('/booking/review');assert.match(review.body,/price changed/);
  assert.equal((await request('/booking/payment')).location,'/booking/meals');
- sql.prepare("UPDATE schools SET daily_rate_kwd=2 WHERE id=2").run();
+ sql.prepare("UPDATE schools SET daily_rate_kwd=2 WHERE id=3").run();
 });
 test('foreign subscription, confirmation and student cannot be accessed',async()=>{
  for(const route of ['/subscriptions/99999/meals','/booking/confirmation/99999','/booking/new?student=99999'])assert.equal((await request(route)).status,404);
@@ -136,7 +136,7 @@ test('six-month payment creates all rows and a stale draft cannot pay',async()=>
  const student=newStudent();await begin(String(student.id),'6');const oldToken=token;await begin(String(student.id),'6');assert.notEqual(token,oldToken);
  assert.equal((await request('/booking/accept-terms',{token:oldToken})).status,409);
  await ready();const result=await request('/booking/pay',{token});const id=Number(result.location.split('/').pop());const sub=db.getSubscription(id,1);
- assert.equal(sub.months.length,6);assert.equal(db.getSubscriptionMeals(id).length,sub.meal_days);assert.equal(sub.total_kwd,sub.meal_days*db.getSchoolDailyRate('Kuwait English School'));
+ assert.equal(sub.months.length,6);assert.equal(db.getSubscriptionMeals(id).length,sub.meal_days);assert.equal(sub.total_kwd,sub.meal_days*db.getSchoolDailyRate('The English School'));
 });
 test('a late transaction failure rolls back subscription, months, meals and payment',async()=>{
  const student=newStudent();await begin(String(student.id));await ready();
@@ -146,11 +146,12 @@ test('a late transaction failure rolls back subscription, months, meals and paym
 });
 test('new subscriptions are visible in parent and school dashboards',async()=>{
  await request('/locale/en?returnTo=/dashboard');const dashboard=await request('/dashboard');assert.equal(dashboard.status,200);assert.match(dashboard.body,/Book more months/);assert.doesNotMatch(dashboard.body,/Quick rebook|action="\/booking\/\d+\/renew/);
+ const elsewhere=db.createStudent({...db.findStudentById(1),name:'Elsewhere Child',civilId:'123456780009',school:'Withdrawn School'});
  const originalCookie=cookie;await request('/school-admin/login');await request('/school-admin/login',{email:'admin@kes.evomeals.demo',password:'admin1234'});
- const admin=await request('/school-admin/dashboard');assert.equal(admin.status,200);assert.match(admin.body,/Meals in the next 7 days/);assert.match(admin.body,/Ahmed/);assert.doesNotMatch(admin.body,/Sara|Collected/);cookie=originalCookie;await request('/login');await request('/login',{civilId:'111111111111',password:'demo1234'});await request('/dashboard');
+ const admin=await request('/school-admin/dashboard');assert.equal(admin.status,200);assert.match(admin.body,/Meals in the next 7 days/);assert.match(admin.body,/Ahmed/);assert.match(admin.body,/Sara/);assert.doesNotMatch(admin.body,/Elsewhere Child|Collected/);sql.prepare('DELETE FROM students WHERE id=?').run(elsewhere.id);cookie=originalCookie;await request('/login');await request('/login',{civilId:'111111111111',password:'demo1234'});await request('/dashboard');
 });
-test('every school uses the current catalogue without legacy demo dishes',()=>{
- const schools=db.getSchools();assert.equal(schools.length,3);
+test('the one active school uses the current catalogue without legacy dishes',()=>{
+ const schools=db.getSchools();assert.deepEqual(schools.map(s=>s.name),['The English School']);
  const expected=db.getSchoolMenuItems(3).map(m=>m.id);
  for(const school of schools){
   assert.deepEqual(db.getSchoolMenuItems(school.id).map(m=>m.id),expected);
@@ -162,17 +163,24 @@ test('every school uses the current catalogue without legacy demo dishes',()=>{
  assert.ok(db.getMenuItems().every(m=>m.source_key));
  assert.ok(db.findMenuItem(1),'Historical dishes remain resolvable');
 });
-test('public school selection validates slugs, persists, and defaults to the first child',async()=>{
+test('school selection is skipped with one active school and returns when a second is activated',async()=>{
  const saved=cookie;cookie='';
  try {
-  let r=await request('/parents?school=not-a-school');assert.equal(r.status,200);assert.doesNotMatch(r.body,/class="school-dish-grid"/);
-  r=await request('/parents?school=american-creativity-academy');assert.match(r.body,/id="school-2-panel-main"/);assert.match(r.body,/id="school-2-panel-snack"/);assert.match(r.body,/No Snack options are listed/);
+  for(const route of ['/parents','/ar/parents','/parents?school=not-a-school','/parents?school=kuwait-english-school']){
+   const r=await request(route);assert.match(r.body,/id="school-3-panel-main"/);assert.doesNotMatch(r.body,/data-school-selector|id="school-selector"|school-inline-form/);
+  }
+  sql.prepare('INSERT OR IGNORE INTO school_menu_items SELECT 2,menu_item_id FROM school_menu_items WHERE school_id=3').run();
+  sql.prepare('UPDATE schools SET active=1 WHERE id=2').run();cookie='';
+  let r=await request('/parents?school=not-a-school');assert.equal(r.status,200);assert.doesNotMatch(r.body,/class="school-dish-grid"/);assert.match(r.body,/id="school-selector"/);assert.match(r.body,/school-inline-form/);
+  r=await request('/parents?school=american-creativity-academy');assert.match(r.body,/id="school-2-panel-main"/);
   r=await request('/ar/parents');assert.match(r.body,/id="school-2-panel-main"/);
   r=await request('/parents?school=bad');assert.match(r.body,/id="school-2-panel-main"/);
-  r=await request('/parents?school=the-english-school');assert.match(r.body,/id="school-3-panel-snack"/);
- } finally {cookie=saved;}
- const r=await request('/parents');assert.match(r.body,/id="school-1-panel-main"/);
- const menu=await request('/menu?school=kuwait-english-school');assert.match(menu.body,/id="school-1-panel-main"/);assert.doesNotMatch(menu.body,/id="school-2-panel-main"/);assert.equal((menu.body.match(/data-menu-name=/g)||[]).length,58);
+  r=await request('/parents?school=the-english-school');assert.match(r.body,/id="school-3-panel-main"/);
+  cookie=saved;
+  r=await request('/parents');assert.match(r.body,/id="school-3-panel-main"/);
+  r=await request('/menu');assert.doesNotMatch(r.body,/data-menu-name=/);assert.match(r.body,/data-account-school-form/);
+ } finally {cookie=saved;sql.prepare('UPDATE schools SET active=0 WHERE id=2').run();sql.prepare('DELETE FROM school_menu_items WHERE school_id=2').run();}
+ const menu=await request('/menu');assert.match(menu.body,/id="school-3-panel-main"/);assert.doesNotMatch(menu.body,/data-account-school-form/);assert.equal((menu.body.match(/data-menu-name=/g)||[]).length,58);
 });
 test('marketing removes public pricing and redundant Parents dish sections',async()=>{
  for(const p of ['/','/parents','/schools','/corporate-meals','/about','/how-it-works'])for(const prefix of ['','/ar']){
@@ -328,8 +336,8 @@ test('verified portion nutrition is atomic and shared with public and account me
 });
 
 test('login menu uses the full catalogue for existing children in every configured school',async()=>{
- const initial=await request('/menu');assert.equal(initial.status,200);assert.doesNotMatch(initial.body,/data-menu-name=/);
- const invalid=await request('/menu?school=invalid');assert.doesNotMatch(invalid.body,/data-menu-name=/);
+ const initial=await request('/menu');assert.equal(initial.status,200);
+ const invalid=await request('/menu?school=invalid');assert.equal((invalid.body.match(/data-menu-name=/g)||[]).length,58);
  for(const school of db.getSchools()){
   const page=await request('/menu?school='+school.slug);
   assert.equal((page.body.match(/data-menu-name=/g)||[]).length,58);
@@ -349,7 +357,7 @@ test('new registration can browse the full catalogue before adding a child',asyn
   await request('/register');
   const registered=await request('/register',{name:'Menu Test Parent',civilId:'777777777777',email:'menu@example.test',phone:'99999999',password:'TestPass123!',confirmPassword:'TestPass123!',agreeTerms:'on'});
   assert.equal(registered.status,302);
-  const menu=await request('/menu');assert.equal(menu.status,200);assert.equal((menu.body.match(/data-menu-name=/g)||[]).length,0);
+  const menu=await request('/menu');assert.equal(menu.status,200);assert.equal((menu.body.match(/data-menu-name=/g)||[]).length,58);
   const selected=await request('/menu?school=the-english-school');assert.equal((selected.body.match(/data-menu-name=/g)||[]).length,58);
   assert.doesNotMatch(menu.body,/Balsamic Chicken|Seasonal Fruit Cup/);
   assert.equal((await request('/dashboard')).status,200);assert.equal((await request('/booking')).status,200);

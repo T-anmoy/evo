@@ -1193,15 +1193,17 @@ footer.app-foot{background:var(--footer-bg);padding:36px 24px; text-align:center
    a graphic, not a logo row. Asymmetric: a short intro column sits beside
    (not above) the stacked names. */
 .proof-section{background:var(--brand-blue); padding:88px 0;}
-.proof-wrap{display:grid; grid-template-columns:0.8fr 1.6fr; gap:56px; align-items:center;}
-.proof-intro p{color:rgba(255,255,255,0.78); font-size:16px; line-height:1.7; margin-top:18px;}
-.proof-names{border-top:1px solid rgba(255,255,255,0.14);}
+.proof-wrap{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:56px; align-items:center;}
+.proof-wrap--single h2.proof-name{font-size:clamp(34px,5.4vw,68px); margin-top:14px; text-wrap:balance;}
+.proof-intro .btn{margin-top:22px;}
+.proof-intro a:not(.btn){color:#fff; text-decoration:underline;}
+.proof-intro p{color:rgba(255,255,255,0.86); font-size:17px; line-height:1.7; margin:0;}
+.proof-names{margin-top:22px; border-top:1px solid rgba(255,255,255,0.14);}
 .proof-names li{
   display:flex; align-items:baseline; justify-content:space-between; gap:20px;
   padding:22px 0; border-bottom:1px solid rgba(255,255,255,0.14);
 }
 .proof-name{font-family:var(--font-heading); font-weight:800; font-size:clamp(22px,3.4vw,38px); letter-spacing:-0.01em; color:#fff; line-height:1.1;}
-.proof-tag{font-family:var(--font-heading); font-weight:700; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent-green-light); flex-shrink:0;}
 
 /* final CTA with diagonal seam */
 /* The closing section carries the same creative weight as the hero — it's

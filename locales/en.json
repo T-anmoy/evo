@@ -185,10 +185,9 @@
       "ledeWithoutCollection": "Explore the food and arrange meals for your child in one parent account."
     },
     "supportedSchools": {
-      "eyebrow": "Check your school",
-      "intro": "These schools are configured in this demo. This list does not confirm a live school programme. {link} to ask about availability.",
-      "introLink": "Get in touch",
-      "tag": "Demo configuration"
+      "eyebrow": "Where we serve",
+      "intro": "Parents can see the menu, plan each school day and keep every booking in one account. {link} to bring Evo Meals to your school.",
+      "introLink": "Get in touch"
     },
     "menuProof": {
       "eyebrow": "Sample menu experience",
@@ -214,8 +213,8 @@
       "intro": "Add each child once — their school, class, and meal plan stay separate, but you check on all of them from the same place.",
       "cardTitle": "Your account",
       "sampleView": "Sample view",
-      "child1School": "Kuwait English School · Grade 3",
-      "child2School": "American Creativity Academy · Grade 1",
+      "child1School": "The English School · Grade 3",
+      "child2School": "The English School · Grade 1",
       "statusCollected": "Collected",
       "statusBooked": "Booked"
     },
@@ -256,7 +255,7 @@
       "eyebrow": "Ready when you are",
       "heading": "Ready to arrange school lunch?",
       "parentTitle": "Parent",
-      "parentBody": "Check your school, then register or log in to start booking.",
+      "parentBody": "See the menu, then register or log in to start booking.",
       "schoolTitle": "School",
       "schoolBody": "Talk to us about running your programme on Evo Meals.",
       "schoolCta": "Partner With Evo Meals",
@@ -376,8 +375,8 @@
       "intro": "Add each child once — their school, class, and meal plan stay separate, but you check on all of them from the same place.",
       "cardTitle": "Your account",
       "sampleView": "Sample view",
-      "child1School": "Kuwait English School · Grade 3",
-      "child2School": "American Creativity Academy · Grade 1",
+      "child1School": "The English School · Grade 3",
+      "child2School": "The English School · Grade 1",
       "statusCollected": "Collected",
       "statusBooked": "Booked"
     },
@@ -397,7 +396,7 @@
     "finalCta": {
       "eyebrow": "Ready when you are",
       "heading": "Set it up before the next school run.",
-      "body": "Check the demo school list, then create a parent account."
+      "body": "See the menu, then create a parent account."
     }
   },
   "schools": {
@@ -788,7 +787,10 @@
       "D": "D",
       "E": "E",
       "F": "F"
-    }
+    },
+    "schoolNeeded": "School not selected",
+    "schoolNeededHint": "This child's previous school is no longer available. Choose a school before booking again. Past bookings and invoices are kept.",
+    "chooseSchool": "Choose a school"
   },
   "history": {
     "eyebrow": "Order history",
@@ -1110,6 +1112,7 @@
     "noResults": "No dishes match your search. Try another name or student menu.",
     "estimatedNutrition": "Estimated nutrition",
     "estimateNote": "Based on an assumed recipe and portion. Actual values may differ.",
-    "assumedPortion": "Assumed portion"
+    "assumedPortion": "Assumed portion",
+    "seeMenu": "See the menu"
   }
 }

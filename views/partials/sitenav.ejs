@@ -37,8 +37,8 @@
       <a href="<%= p %>/login" class="btn btn-outline-light"><%= t('common.login') %></a>
       <a href="<%= p %>/register" class="btn btn-school-yellow"><%= t('common.register') %></a>
     </div>
-    <a href="<%= p %>/parents#school-menu" data-school-selector class="site-links-mobile-checkschool">
-      <span><%= t('nav.checkMySchool') %></span>
+    <a href="<%= p %>/parents#school-menu"<%- multipleSchools ? ' data-school-selector' : '' %> class="site-links-mobile-checkschool">
+      <span><%= t(multipleSchools ? 'nav.checkMySchool' : 'schoolMenu.seeMenu') %></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </a>
     <div class="site-links-mobile-nav">

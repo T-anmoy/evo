@@ -38,7 +38,7 @@ const SHOW_TRUST_STATS = false;
       <p class="lede"><%= t(features.showCollection ? 'home.hero.lede' : 'home.hero.ledeWithoutCollection') %></p>
       <div class="action-row">
         <a href="<%= locale === 'ar' ? '/ar/register' : '/register' %>" class="btn btn-school-yellow"><%= t('common.createAccount') %></a>
-        <a href="<%= locale === 'ar' ? '/ar' : '' %>/parents#school-menu" data-school-selector><%= t('home.hero.ctaCheckSchool') %> →</a>
+        <a href="<%= locale === 'ar' ? '/ar' : '' %>/parents#school-menu"<%- multipleSchools ? ' data-school-selector' : '' %>><%= t(multipleSchools ? 'home.hero.ctaCheckSchool' : 'schoolMenu.seeMenu') %> →</a>
       </div>
     </div>
     <div class="home-hero-media-wrap">
@@ -77,13 +77,6 @@ const SHOW_TRUST_STATS = false;
   </div>
 </section>
 <% } %>
-
-<!-- Supported schools — answers the "Check Your School" CTA honestly: a
-     plain list of confirmed schools plus a contact path, not an invented
-     search engine. School-day calendars for these schools are currently a
-     standard-week placeholder (see db.js) pending each school's confirmed
-     calendar — the copy below deliberately doesn't claim more than that. -->
-
 
 <!-- 4.2 Trust / confidence row — concrete, verifiable capabilities only.
      No physical food-prep claims (e.g. "freshly cooked", "held warm") are
@@ -132,17 +125,18 @@ const SHOW_TRUST_STATS = false;
   </div>
 </section>
 <% } %>
+<% const supportedSchools = getSchools(); %>
 <section class="proof-section" id="supported-schools">
-  <div class="wrap-wide proof-wrap">
-    <div class="proof-intro" data-reveal="up">
+  <div class="wrap-wide proof-wrap<%= supportedSchools.length === 1 ? ' proof-wrap--single' : '' %>" data-reveal-group>
+    <div class="proof-lead" data-reveal="up">
       <span class="eyebrow on-dark"><%= t('home.supportedSchools.eyebrow') %></span>
-      <p><%- t('home.supportedSchools.intro', { link: `<a href="${locale === 'ar' ? '/ar/contact' : '/contact'}" style="color:#fff; text-decoration:underline;">${t('home.supportedSchools.introLink')}</a>` }) %></p>
+      <% if (supportedSchools.length === 1) { %><h2 class="proof-name"><bdi><%= supportedSchools[0].name %></bdi></h2>
+      <% } else { %><ul class="proof-names"><% supportedSchools.forEach(s => { %><li><span class="proof-name"><bdi><%= s.name %></bdi></span></li><% }) %></ul><% } %>
     </div>
-    <ul class="proof-names" data-reveal-group>
-      <li data-reveal="up"><span class="proof-name">American Creativity Academy</span><span class="proof-tag"><%= t('home.supportedSchools.tag') %></span></li>
-      <li data-reveal="up"><span class="proof-name">Kuwait English School</span><span class="proof-tag"><%= t('home.supportedSchools.tag') %></span></li>
-      <li data-reveal="up"><span class="proof-name">The English School</span><span class="proof-tag"><%= t('home.supportedSchools.tag') %></span></li>
-    </ul>
+    <div class="proof-intro" data-reveal="up">
+      <p><%- t('home.supportedSchools.intro', { link: `<a href="${locale === 'ar' ? '/ar/contact' : '/contact'}">${t('home.supportedSchools.introLink')}</a>` }) %></p>
+      <a href="<%= locale === 'ar' ? '/ar' : '' %>/parents#school-menu" class="btn btn-school-yellow"><%= t('schoolMenu.seeMenu') %></a>
+    </div>
   </div>
 </section>
 

@@ -13,13 +13,13 @@
     <p><%= t('menu.intro') %></p>
   </div>
 
-  <form method="GET" action="/menu" class="school-inline-form" data-account-school-form>
+  <% if(multipleSchools){ %><form method="GET" action="/menu" class="school-inline-form" data-account-school-form>
     <div class="field"><label for="account-school"><%= t('schoolMenu.selectTitle') %></label>
       <select id="account-school" name="school" required><option value=""><%= t('schoolMenu.selectTitle') %></option>
         <% schools.forEach(s=>{ %><option value="<%= s.slug %>" <%= selectedSchool?.id===s.id?'selected':'' %>><%= s.name %></option><% }) %>
       </select>
     </div><button class="btn btn-primary"><%= t('schoolMenu.show') %></button>
-  </form>
+  </form><% } %>
   <% if(selectedSchool){ %><section class="account-school-menu"><h2><bdi><%= selectedSchool.name %></bdi></h2><%- include('partials/school-menu',{school:selectedSchool,groups}) %></section><% } %>
   <script src="/js/school-menu.js?v=<%= assetVersion('js/school-menu.js') %>" defer></script>
   <%- include('partials/food-confidence') %>

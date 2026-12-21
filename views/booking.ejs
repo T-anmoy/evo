@@ -11,8 +11,9 @@
     <% if (!students.length) { %><div class="card empty-state"><p><%= t('booking.emptyBody') %></p><a href="/students#add-student" class="btn btn-primary"><%= t('students.addButton') %></a></div><% } %>
     <div class="booking-students">
       <% students.forEach(student => { %><article class="card booking-student-card">
-        <div class="booking-student-heading"><span class="avatar" aria-hidden="true"><%= student.name.charAt(0) %></span><h2><bdi><%= student.name %></bdi></h2></div><p class="booking-meal-type"><bdi><%= student.mealType === "Regular Meal" ? t("subscription.regularMeal") : student.mealType %></bdi></p><p class="booking-student-school"><bdi><%= student.school %></bdi> · <%= t("students.classes." + student.class) %></p>
-        <a class="btn btn-primary" href="/booking/new?student=<%= student.id %>"><%= t('subscription.bookNow') %></a>
+        <div class="booking-student-heading"><span class="avatar" aria-hidden="true"><%= student.name.charAt(0) %></span><h2><bdi><%= student.name %></bdi></h2></div><p class="booking-meal-type"><bdi><%= student.mealType === "Regular Meal" ? t("subscription.regularMeal") : student.mealType %></bdi></p><p class="booking-student-school"><bdi><%= isActiveSchool(student.school) ? student.school : t('students.schoolNeeded') %></bdi> · <%= t("students.classes." + student.class) %></p>
+        <% if (isActiveSchool(student.school)) { %><a class="btn btn-primary" href="/booking/new?student=<%= student.id %>"><%= t('subscription.bookNow') %></a>
+        <% } else { %><a class="btn btn-primary" href="/students/<%= student.id %>/edit"><%= t('students.chooseSchool') %></a><% } %>
       </article><% }) %>
     </div>
   <% } else if (step === 'new') { %>

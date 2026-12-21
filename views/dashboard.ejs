@@ -31,7 +31,7 @@
             <% if (booking && menuItem) { %>
               <span class="student-meal"><bdi><%= menuItem.name %></bdi></span>
             <% } %>
-            <span><bdi><%= student.school %></bdi> · <%= t("students.classes." + student.class) %></span>
+            <span><bdi><%= isActiveSchool(student.school) ? student.school : t('students.schoolNeeded') %></bdi> · <%= t("students.classes." + student.class) %></span>
           </div>
           <% if (features.showCollection && booking && booking.status === 'collected') { %>
             <span class="status-line ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg> <%- t('dashboard.statusCollectedAt', { time: `<bdi>${fmtTime(booking.collectedAt)}</bdi>` }) %></span>

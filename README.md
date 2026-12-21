@@ -32,9 +32,8 @@ Civil ID:  111111111111
 Password:  demo1234
 ```
 
-This account comes pre-loaded with two children (Ahmed at Kuwait English
-School, Sara at American Creativity Academy) and booking history — so the
-dashboard looks alive the moment you log in. You can also register a brand
+This account comes pre-loaded with two children (Ahmed and Sara, both at The
+English School) and booking history — so the dashboard looks alive the moment you log in. You can also register a brand
 new account from the homepage to see the empty-state flows.
 
 ## What's actually fixed here, vs. the live evo360.tech system
