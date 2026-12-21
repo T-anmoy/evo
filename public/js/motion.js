@@ -284,7 +284,11 @@
 
   function initGenericValidation() {
     document.querySelectorAll('form[novalidate]').forEach(function (form) {
-      var fields = form.querySelectorAll('[data-validate]:not([data-validate="civilid"]):not([type="checkbox"])');
+      // form.elements, not querySelectorAll: it also holds controls that sit
+      // outside the <form> and are linked to it with form="…" (the login page).
+      var controls = Array.prototype.slice.call(form.elements);
+      function matching(selector) { return controls.filter(function (el) { return el.matches(selector); }); }
+      var fields = matching('[data-validate]:not([data-validate="civilid"]):not([type="checkbox"])');
       fields.forEach(function (input) {
         input.addEventListener('blur', function () { if(input.value || input.dataset.edited) validateGenericField(input); });
         input.addEventListener('input', function () {
@@ -297,8 +301,8 @@
       // opted out of HTML5's native required enforcement the moment this
       // form got `novalidate` — without this, both could be submitted
       // empty/unchecked with no error shown at all.
-      var civilIdFields = form.querySelectorAll('[data-validate="civilid"]');
-      var requiredCheckboxes = form.querySelectorAll('input[type="checkbox"][required]');
+      var civilIdFields = matching('[data-validate="civilid"]');
+      var requiredCheckboxes = matching('input[type="checkbox"][required]');
       form.addEventListener('submit', function (e) {
         var allValid = true;
         var firstInvalid = null;
@@ -328,7 +332,7 @@
           if (firstInvalid) firstInvalid.focus();
           return;
         }
-        var submitBtn = form.querySelector('button[type="submit"]');
+        var submitBtn = matching('button[type="submit"]')[0];
         if (submitBtn && !submitBtn.disabled) {
           submitBtn.dataset.originalText = submitBtn.textContent;
           submitBtn.disabled = true;
@@ -357,7 +361,7 @@
       if (form.classList.contains('logout-form')) return;
       form.addEventListener('submit', function (e) {
         if (e.defaultPrevented) return;
-        var submitBtn = form.querySelector('button[type="submit"], button:not([type])');
+        var submitBtn = Array.prototype.slice.call(form.elements).filter(function (el) { return el.matches('button[type="submit"], button:not([type])'); })[0];
         if (!submitBtn || submitBtn.disabled || submitBtn.classList.contains('btn-loading')) return;
         // Swap in a short, guaranteed-to-fit label alongside the spinner —
         // the button's own text (e.g. "Confirm & Pay via KNET (demo)") was

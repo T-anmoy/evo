@@ -518,10 +518,10 @@ a, button, .btn{
 .stat .value{font-family:var(--font-heading); font-weight:800; font-size:26px; color:var(--brand-blue); font-variant-numeric:tabular-nums;}
 .stat .value.leaf{color:var(--accent-green);}
 
-form .field{margin-bottom:18px;}
-form label{display:block; font-size:16px; font-weight:600; color:var(--action-blue); margin-bottom:7px;}
-form label .req{color:var(--red-700); font-weight:700;}
-form input, form select, form textarea{
+form .field, .auth-card .field{margin-bottom:18px;}
+form label, .auth-card label{display:block; font-size:16px; font-weight:600; color:var(--action-blue); margin-bottom:7px;}
+form label .req, .auth-card label .req{color:var(--red-700); font-weight:700;}
+form input, form select, form textarea, .auth-card input, .auth-card select, .auth-card textarea{
   width:100%; min-height:var(--control-height); padding:12px 14px; border:1.5px solid var(--border-input); border-radius:10px; background:var(--white); color:var(--ink-900); transition:border-color var(--dur-micro) var(--ease-standard), box-shadow var(--dur-micro) var(--ease-standard), background-color var(--dur-micro) var(--ease-standard);
 }
 /* The 44px touch-target minimum above is meant for text inputs, not a
@@ -531,22 +531,22 @@ form input, form select, form textarea{
    regardless of source order. (Radio inputs are excluded: the ones in
    forms are all inside .picker-card, deliberately hidden at 1x1px by a
    more specific rule of their own.) */
-form input[type="checkbox"]{
+form input[type="checkbox"], .auth-card input[type="checkbox"]{
   width:18px; height:18px; min-height:0; padding:0; border-width:1.5px; flex-shrink:0; accent-color:var(--accent-green);
 }
-form textarea{resize:vertical; font-family:inherit;}
-form input:focus, form select:focus, form textarea:focus{outline:none; border-color:var(--action-blue); box-shadow:0 0 0 3.5px var(--focus-ring);}
-form input:disabled{background:var(--surface-subtle); color:var(--muted); cursor:not-allowed;}
-form .field-error{display:none; align-items:center; gap:6px; font-size:16px; color:var(--red-700); margin-top:6px; font-weight:500;}
-form .field-error svg{width:13px; height:13px; flex-shrink:0;}
-form .field.invalid input, form .field.invalid select, form .field.invalid textarea{border-color:var(--red-500); box-shadow:0 0 0 3.5px rgba(193,94,85,0.12);}
-form .field.invalid .field-error{display:flex; transition:opacity var(--dur-fast) var(--ease-out);}
+form textarea, .auth-card textarea{resize:vertical; font-family:inherit;}
+form input:focus, form select:focus, form textarea:focus, .auth-card input:focus, .auth-card select:focus, .auth-card textarea:focus{outline:none; border-color:var(--action-blue); box-shadow:0 0 0 3.5px var(--focus-ring);}
+form input:disabled, .auth-card input:disabled{background:var(--surface-subtle); color:var(--muted); cursor:not-allowed;}
+form .field-error, .auth-card .field-error{display:none; align-items:center; gap:6px; font-size:16px; color:var(--red-700); margin-top:6px; font-weight:500;}
+form .field-error svg, .auth-card .field-error svg{width:13px; height:13px; flex-shrink:0;}
+form .field.invalid input, form .field.invalid select, form .field.invalid textarea, .auth-card .field.invalid input, .auth-card .field.invalid select, .auth-card .field.invalid textarea{border-color:var(--red-500); box-shadow:0 0 0 3.5px rgba(193,94,85,0.12);}
+form .field.invalid .field-error, .auth-card .field.invalid .field-error{display:flex; transition:opacity var(--dur-fast) var(--ease-out);}
 
-@starting-style{.motion-ready form .field.invalid .field-error{opacity:0;}}
-form .field.valid input{border-color:var(--accent-green-hover);}
-form .hint{font-size:16px; color:var(--muted); margin-top:4px;}
-form .hint-secure{display:flex; align-items:flex-start; gap:6px; font-size:13px;}
-form .hint-secure svg{width:14px; height:14px; color:var(--accent-green); flex-shrink:0; margin-top:3px;}
+@starting-style{.motion-ready form .field.invalid .field-error, .motion-ready .auth-card .field.invalid .field-error{opacity:0;}}
+form .field.valid input, .auth-card .field.valid input{border-color:var(--accent-green-hover);}
+form .hint, .auth-card .hint{font-size:16px; color:var(--muted); margin-top:4px;}
+form .hint-secure, .auth-card .hint-secure{display:flex; align-items:flex-start; gap:6px; font-size:13px;}
+form .hint-secure svg, .auth-card .hint-secure svg{width:14px; height:14px; color:var(--accent-green); flex-shrink:0; margin-top:3px;}
 .form-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin-bottom:18px;}
 .form-row .field{margin-bottom:0;}
 .password-field{position:relative;}
