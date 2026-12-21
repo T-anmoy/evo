@@ -728,6 +728,8 @@ table tbody tr:hover{background:rgba(18,59,112,0.035);}
 .auth-card .logo .dot{color:var(--brand-yellow);}
 .auth-card h1{font-size:22px; text-align:center; margin-bottom:6px;}
 .auth-card .sub{text-align:center; color:var(--muted); font-size:16px; margin-bottom:26px;}
+.btn-block{width:100%;}
+.auth-contact{text-align:center; margin:8px 0 18px; font-size:15px; color:var(--muted);}
 .auth-foot{text-align:center; margin-top:18px; font-size:16px; color:var(--muted);}
 .auth-foot a{color:var(--action-blue); font-weight:600;}
 
@@ -1117,10 +1119,7 @@ footer.app-foot{background:var(--footer-bg);padding:36px 24px; text-align:center
    mocked data instead of a live feed — reused across the homepage,
    /parents, /schools, and /caterers rather than each page inventing its
    own "(illustrative example)" wording treatment. */
-.sample-tag{display:inline-flex; align-items:center; gap:6px; font-family:var(--font-heading); font-weight:700; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-green); background:rgba(40,118,75,0.08); border-radius:100px; padding:4px 11px;}
-.sample-tag svg{width:11px; height:11px;}
 
-.sample-tag.on-dark{color:var(--accent-green-light); background:transparent; border:1px solid rgba(40,118,75,0.4);}
 
 /* steps (real sequence: book -> tap -> collected -> notified) */
 .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:24px; counter-reset:step;}

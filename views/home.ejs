@@ -15,7 +15,7 @@ const SHOW_TRUST_STATS = false;
   "@type": "Organization",
   "name": "Evo Meals",
   "url": "/",
-  "description": "School meal programme connecting schools, parents, students, and corporate meal providers in Kuwait through meal information, booking and recorded collection status. This website includes illustrative service flows.",
+  "description": "School meal programme connecting schools, parents, students, and corporate meal providers in Kuwait through meal information, and booking.",
   "areaServed": {
     "@type": "Country",
     "name": "Kuwait"
@@ -152,7 +152,6 @@ const SHOW_TRUST_STATS = false;
     <div class="card" data-reveal="up" style="max-width:480px;">
       <div class="dash-preview-head" style="padding:0 0 14px;">
         <strong style="font-family:var(--font-heading); font-size:15px; color:var(--brand-blue);"><%= t('home.multipleChildren.cardTitle') %></strong>
-        <span class="sample-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> <%= t('home.multipleChildren.sampleView') %></span>
       </div>
       <div class="student-row">
         <div class="avatar">A</div>
@@ -252,7 +251,7 @@ const SHOW_TRUST_STATS = false;
       <div class="faq-item">
         <button class="faq-summary" type="button" aria-expanded="false"><span><%= t('home.faq.q2') %></span><span class="plus" aria-hidden="true"></span></button>
         <div class="faq-content">
-          <div class="faq-answer"><div class="faq-answer-inner"><%= t('home.faq.a2') %></div></div>
+          <div class="faq-answer"><div class="faq-answer-inner"><%= t('home.faq.a2') %><% if (!features.paymentsLive) { %> <%= t('payments.inactiveFaq') %><% } %></div></div>
         </div>
       </div>
       <div class="faq-item">

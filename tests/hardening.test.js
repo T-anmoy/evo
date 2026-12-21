@@ -189,11 +189,11 @@ test('an unhandled error returns a generic page, not a stack trace', async () =>
 
 test('unauthenticated write endpoints are rate limited', async () => {
   cookie = ''; csrf = '';
-  await request('/forgot-password');
+  await request('/contact');
   let limited = false;
   for (let i = 0; i < 40 && !limited; i++) {
-    const r = await request('/forgot-password', { identifier: '111111111111' });
+    const r = await request('/contact', { name: 'Burst', email: 'bad', message: 'x' });
     if (r.status === 429) limited = true;
   }
-  assert.ok(limited, 'expected the forgot-password endpoint to start refusing after a burst');
+  assert.ok(limited, 'expected the contact endpoint to start refusing after a burst');
 });

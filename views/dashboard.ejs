@@ -62,7 +62,7 @@
           </div>
           <div class="period-figures">
             <span class="data-num"><bdi><%= t('dashboard.periodDays', { days: p.days, unit: t('dashboard.' + (p.days === 1 ? 'schoolDayUnitOne' : 'schoolDayUnitOther')) }) %></bdi></span>
-            <strong class="data-num"><%- t('dashboard.periodPaid', { amount: `<bdi>${fmtKWD(p.totalKWD)}</bdi>` }) %></strong>
+            <strong class="data-num"><%- t('dashboard.periodTotal', { amount: `<bdi>${fmtKWD(p.totalKWD)}</bdi>` }) %></strong>
           </div>
         </div>
       <% }) %>

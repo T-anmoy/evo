@@ -62,15 +62,15 @@ test('Terms starts checked, remains required, and a deselected POST is rejected 
  const retained=await request('/register',{...fields,email:'bad',agreeTerms:'on'});
  assert.match(retained.body,/<input[^>]+id="agreeTerms"[^>]+checked/);
 });
-test('Reset known and unknown accounts show the same honest outcome',async()=>{
- await request('/forgot-password');
- const known=await request('/forgot-password',{identifier:'111111111111'});
- const unknown=await request('/forgot-password',{identifier:'999999999999'});
- for(const r of [known,unknown]){assert.equal(r.status,200);assert.match(r.body,/No email was sent/);assert.match(r.body,/simulated|demo/i);}
- const outcome=html=>html.match(/<span>Demo request checked\.[\s\S]*?<\/span>/)[0];assert.equal(outcome(known.body),outcome(unknown.body));
+test('Password help gives real contact details and no form that pretends to send email',async()=>{
+ for(const prefix of ['','/ar']){
+  const r=await request(prefix+'/forgot-password');assert.equal(r.status,200);
+  assert.match(r.body,/https:\/\/wa\.me\/96599570836/);assert.match(r.body,/mailto:info@evo360\.tech/);assert.doesNotMatch(r.body,/<form/);
+ }
+ await request('/login');assert.equal((await request('/forgot-password',{identifier:'111111111111'})).status,404);
 });
-test('Arabic Contact form posts to Arabic and tells the truth on success',async()=>{
+test('Arabic Contact form posts to Arabic and saves the message',async()=>{
  const form=await request('/ar/contact');assert.match(form.body,/action="\/ar\/contact"/);
  const r=await request('/ar/contact',{name:'Audit Parent',email:'audit@example.test',role:'parent',message:'Test-only form validation message'});assert.equal(r.status,302);
- const success=await request('/ar/contact?success=1');assert.match(success.body,/لم تُرسل رسالتك أو تُحفظ/);
+ const success=await request('/ar/contact?success=1');assert.match(success.body,/تم استلام رسالتك/);
 });

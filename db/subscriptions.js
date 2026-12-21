@@ -47,7 +47,7 @@ module.exports = function subscriptionStore(sql) {
     const student = sql.prepare('SELECT name FROM students WHERE id=?').get(studentId);
     const params = { student: student.name, months: quote.months.length, total: quote.totalKWD };
     sql.prepare('INSERT INTO notifications(parent_id,type,message,params,related_id,created_at) VALUES(?,?,?,?,?,?)')
-      .run(parentId, 'subscription_confirmed', `${student.name} — Subscription confirmed: ${params.months} month(s), KWD ${params.total.toFixed(3)} (simulated).`, JSON.stringify(params), id, paidAt);
+      .run(parentId, 'subscription_confirmed', `${student.name} — Subscription confirmed: ${params.months} month(s), KWD ${params.total.toFixed(3)}.`, JSON.stringify(params), id, paidAt);
     return { id };
   }
   function paySubscription(parentId, draft, now = new Date()) {

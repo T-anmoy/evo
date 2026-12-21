@@ -84,13 +84,13 @@
     <% } else { %>
       <div class="responsive-records">
         <div class="data-table-view"><table><thead><tr>
-          <% ['colStudent','colMonths','colMealDays','colPaid','colTotal'].forEach(key=>{ %><th><%= t('schoolAdminDashboard.'+key) %></th><% }) %>
+          <% ['colStudent','colMonths','colMealDays','colBooked','colTotal'].forEach(key=>{ %><th><%= t('schoolAdminDashboard.'+key) %></th><% }) %>
         </tr></thead><tbody><% recentActivity.forEach(b=>{ %><tr>
           <td><%= b.student_name %></td><td><%= b.months.map(m=>fmtMonth(m.month,locale)).join(' / ') %></td><td><%= b.meal_days %></td><td><%= fmtDate(b.paid_at) %></td><td><bdi><%= fmtKWD(b.total_kwd) %></bdi></td>
         </tr><% }) %></tbody></table></div>
         <div class="data-card-view"><% recentActivity.forEach(b=>{ %><article class="data-card"><h3><%= b.student_name %></h3><p><%= b.months.map(m=>fmtMonth(m.month,locale)).join(' / ') %></p><dl class="record-details">
           <div><dt><%= t('schoolAdminDashboard.colMealDays') %></dt><dd><%= b.meal_days %></dd></div>
-          <div><dt><%= t('schoolAdminDashboard.colPaid') %></dt><dd><%= fmtDate(b.paid_at) %></dd></div>
+          <div><dt><%= t('schoolAdminDashboard.colBooked') %></dt><dd><%= fmtDate(b.paid_at) %></dd></div>
           <div><dt><%= t('schoolAdminDashboard.colTotal') %></dt><dd><bdi><%= fmtKWD(b.total_kwd) %></bdi></dd></div>
         </dl></article><% }) %></div>
       </div>

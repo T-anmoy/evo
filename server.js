@@ -13,7 +13,7 @@ const pino = require('pino');
 const pinoHttp = require('pino-http');
 const { csrfSync } = require('csrf-sync');
 const db = require('./db');
-const { FEATURES } = require('./lib/features');
+const { FEATURES, moneyTaken } = require('./lib/features');
 const { endOfMonthISO } = require('./lib/pricing');
 const { todayInKuwait, addDays } = require('./lib/subscription');
 const { validateMealInput, bookingWindow } = require('./lib/booking-input');
@@ -303,6 +303,7 @@ app.locals.assetVersion = (file) => {
 app.locals.fmtMonth = (month, locale = 'en') => new Date(month + '-01T00:00:00Z').toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 app.locals.fmtMealDate = (date, locale = 'en') => new Date(date + 'T00:00:00Z').toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 app.locals.maskCivilId = maskCivilId;
+app.locals.moneyTaken = moneyTaken;
 app.locals.classes = CLASSES;
 app.locals.sections = SECTIONS;
 app.locals.bookingWindow = bookingWindow;
@@ -350,7 +351,8 @@ app.locals.timeAgo = (iso, t) => {
 // so it can't safely be mixed into an unescaped render even alongside
 // trusted numeric data, the way dashboard.ejs's <bdi>-wrapped amounts are.
 app.locals.notifMessage = (n, t, fmtKWD) => {
-  if (!n.params) return n.message;
+  // Old rows store finished English text; drop the note they ended with.
+  if (!n.params) return n.message.replace(/\s*\((?:demo|simulated)[^)]*\)/gi, '');
   const p = n.params;
   if (n.type === 'subscription_confirmed') return t('notifications.subscriptionConfirmed', { ...p, total: fmtKWD(p.total) });
   if (n.type === 'booking_confirmed') {
@@ -542,25 +544,28 @@ app.get(['/contact', '/ar/contact'], (req, res) => {
 });
 
 app.post(['/contact', '/ar/contact'], writeFormLimiter, (req, res) => {
-  const { name, email, role, message } = req.body;
   const t = res.locals.t;
-  const values = { name: (name || '').trim(), email: (email || '').trim(), role: (role || '').trim(), message: (message || '').trim() };
+  const text = value => (typeof value === 'string' ? value.trim() : '');
+  const values = { name: text(req.body.name), email: text(req.body.email), role: text(req.body.role), message: text(req.body.message) };
   const rerender = (error, errors) => res.render('contact', { parentId: req.session.parentId, success: null, error: error || null, errors: errors || {}, values });
-  if (!name || !email || !message) {
+  if (!values.name || !values.email || !values.message) {
     return rerender(t('contact.form.errRequired'));
   }
-  if (!isValidName(name)) {
+  if (!isValidName(values.name)) {
     return rerender(null, { name: t('contact.form.errName') });
   }
-  if (!isValidEmail(email)) {
+  if (!isValidEmail(values.email)) {
     return rerender(null, { email: t('contact.form.errEmail') });
   }
-  if (message.trim().length < 10 || message.trim().length > 2000) {
+  if (values.message.length < 10 || values.message.length > 2000) {
     return rerender(null, { message: t('contact.form.errMessage') });
   }
-  // Demo only — no email/CRM integration wired up yet. In production this
-  // would notify the partnerships team (see the note in views/contact.ejs).
-  logger.info('contact form checked (demo — not sent or saved)');
+  db.createInquiry({
+    type: 'contact', organizationName: '', contactName: values.name,
+    contactRole: ['Parent', 'School', 'Corporate', 'Other'].includes(values.role) ? values.role : '',
+    email: values.email, phone: '', scaleInfo: '', currentArrangement: '', message: values.message
+  });
+  logger.info('contact message received');
   res.redirect((req.path.startsWith('/ar') ? '/ar/contact' : '/contact') + '?success=1');
 });
 
@@ -665,24 +670,10 @@ app.post(['/login', '/ar/login'], loginLimiter, (req, res) => {
   }, '/dashboard');
 });
 
+// No email service exists, so this page offers the team's real contact details
+// instead of a form that could not do what it promised.
 app.get(['/forgot-password', '/ar/forgot-password'], (req, res) => {
-  res.render('forgot-password', { submitted: false, error: null, errors: {}, identifier: '', parentId: req.session.parentId });
-});
-
-app.post(['/forgot-password', '/ar/forgot-password'], writeFormLimiter, (req, res) => {
-  const { identifier } = req.body;
-  const t = res.locals.t;
-  const trimmed = (identifier || '').trim();
-  // Same shape check the client already does (civilid-or-email) — re-run
-  // here since a direct POST skips the client entirely. Format only: this
-  // never reveals whether the value matches a real account either way.
-  if (!isValidCivilId(trimmed) && !isValidEmail(trimmed)) {
-    return res.render('forgot-password', { submitted: false, error: null, errors: { identifier: t('forgotPassword.errIdentifier') }, identifier: trimmed, parentId: req.session.parentId });
-  }
-  // Demo only — no email is actually sent. Never reveal whether the
-  // identifier matches an account, same reasoning as any real reset flow.
-  logger.info('forgot-password demo completed; no email sent');
-  res.render('forgot-password', { submitted: true, error: null, errors: {}, identifier: '', parentId: req.session.parentId });
+  res.render('forgot-password', { parentId: req.session.parentId });
 });
 
 app.get(['/register', '/ar/register'], (req, res) => {
@@ -1007,8 +998,7 @@ app.use(errorHandler);
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    logger.info(`Evo Meals demo system running: http://localhost:${PORT}`);
-    logger.info(`Demo login — Civil ID: 111111111111   Password: demo1234`);
+    logger.info(`Evo Meals running: http://localhost:${PORT}`);
   });
 }
 

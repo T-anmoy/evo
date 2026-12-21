@@ -19,8 +19,8 @@ test('computed key families include every supported value',()=>{
  add('corporate.form.range',[0,1,2,3]);
  for(const n of [1,2,3,4,5])for(const suffix of ['title','body'])required.push('schools.operations.'+suffix+n);
  for(const role of ['parents','schools','corporate','students','admins'])for(const suffix of ['Title','Chip1','Chip2'])required.push('featuresSection.'+role+suffix);
- add('history.',['colStudent','colSchool','colMonths','colMealDays','colTotal','colPaid','colInvoice']);
- add('schoolAdminDashboard.',['colStudent','colMonths','colMealDays','colPaid','colTotal']);
+ add('history.',['colStudent','colSchool','colMonths','colMealDays','colTotal','colBooked','colInvoice']);
+ add('schoolAdminDashboard.',['colStudent','colMonths','colMealDays','colBooked','colTotal']);
  add('subscription.',['totalDays','holidayDays','mealDays','rate','amount']);
  add('schoolMenu.categories.',['main','side','drink','snack']);
  add('subscription.titles.',['list','new','review','meals','terms','payment','knet','confirmation']);

@@ -3,35 +3,34 @@
     "siteName": "Evo Meals",
     "home": {
       "title": "Evo Meals — School Meal Programme, Kuwait",
-      "description": "Explore Evo Meals: school meal information, parent booking and collection records. Demonstration integrations are identified."
+      "description": "School meals in Kuwait: see The English School menu, check nutrition for each dish and book your child's school lunches online."
     },
     "parents": {
       "title": "School Meal — Evo Meals",
-      "description": "Explore Evo Meals: school meal information, parent booking and collection records. Demonstration integrations are identified."
+      "description": "Browse main dishes, sides and drinks by Junior or Senior portion, then book monthly school lunches in three steps."
     },
     "schools": {
       "title": "For Schools — Evo Meals School Meal Management Platform",
-      "description": "Explore Evo Meals: school meal information, parent booking and collection records. Demonstration integrations are identified."
+      "description": "Bring Evo Meals to your school: agree the menu and calendar, let parents book online and see meal bookings in one dashboard."
     },
     "howItWorks": {
       "title": "How It Works — Evo Meals",
-      "description": "How a meal moves through Evo Meals — from a school's program, through a parent's subscription, to a student's tap-to-collect at the counter."
+      "description": "How to book monthly school meals with Evo Meals: select the month, choose a meal for each day and confirm your booking."
     },
     "features": {
-      "title": "Features — Evo Meals",
-      "description": "Explore Evo Meals: school meal information, parent booking and collection records. Demonstration integrations are identified."
+      "title": "Features — Evo Meals"
     },
     "login": {
       "title": "Log in — Evo Meals",
-      "description": "Explore Evo Meals: school meal information, parent booking and collection records. Demonstration integrations are identified."
+      "description": "Log in to Evo Meals to manage your children, meal bookings and invoices, or open your school dashboard."
     },
     "register": {
       "title": "Sign up — Evo Meals",
-      "description": "Explore Evo Meals: school meal information, parent booking and collection records. Demonstration integrations are identified."
+      "description": "Create an Evo Meals parent account to add your children and book their school meals."
     },
     "forgotPassword": {
       "title": "Forgot password — Evo Meals",
-      "description": "Reset the password for your Evo Meals parent account."
+      "description": "Get help resetting your Evo Meals password by WhatsApp or email."
     },
     "dashboard": {
       "title": "Dashboard — Evo Meals"
@@ -44,7 +43,7 @@
     },
     "about": {
       "title": "About — Evo Meals",
-      "description": "Explore Evo Meals: school meal information, parent booking and collection records. Demonstration integrations are identified."
+      "description": "Why Evo Meals exists and how it brings parents, schools and workplace teams together around clear meal information."
     },
     "contact": {
       "title": "Contact — Evo Meals",
@@ -77,6 +76,10 @@
     "corporate": {
       "title": "Corporate Meals — Evo Meals",
       "description": "Explore daily meals for office teams and inquire about setting up meals for your workplace."
+    },
+    "corporateRegister": {
+      "title": "Set Up Workplace Meals — Evo Meals",
+      "description": "Tell Evo Meals about your team size and needs to set up daily workplace meals in Kuwait."
     }
   },
   "common": {
@@ -180,7 +183,6 @@
       "ctaCheckSchool": "Select Your School",
       "ctaHowItWorks": "See How It Works",
       "toastTitle": "Sara tapped in — lunch collected",
-      "toastSub": "12:04 PM · Arabiatta Chicken Pasta · illustrative example",
       "imgAlt": "A student opening a school lunch box",
       "ledeWithoutCollection": "Explore the food and arrange meals for your child in one parent account."
     },
@@ -190,29 +192,26 @@
       "introLink": "Get in touch"
     },
     "menuProof": {
-      "eyebrow": "Sample menu experience",
+      "eyebrow": "On the menu",
       "heading": "Know what's on the plate.",
-      "intro": "Explore sample dishes, ingredients and nutrition before choosing a meal.",
-      "footnote": "Sample menu and imagery; dish details are reference data, not verified production information.",
-      "cta": "Explore the menu experience"
+      "intro": "Dishes from The English School menu, with nutrition you can check first.",
+      "footnote": "Nutrition marked Estimated has not been confirmed by the kitchen yet.",
+      "cta": "See the full menu"
     },
     "collectionProof": {
       "eyebrow": "The moment that matters",
       "heading": "Know when the meal was collected.",
-      "intro": "Explore how a collection confirmation could appear. This demo has no connected reader or push service.",
+      "intro": "When a meal is collected, a record can appear in the parent account. Card readers are not connected yet.",
       "flowTap": "Tap",
       "flowCollected": "Collected",
       "flowNotified": "Notified",
-      "sampleTag": "Illustrative example, not a live feed",
-      "toastTitle": "Ahmed tapped in — lunch collected",
-      "toastSub": "12:14 PM · Arabiatta Chicken Pasta · illustrative example"
+      "toastTitle": "Ahmed tapped in — lunch collected"
     },
     "multipleChildren": {
       "eyebrow": "One account, every child",
       "heading": "One account. Every child.",
       "intro": "Add each child once — their school, class, and meal plan stay separate, but you check on all of them from the same place.",
       "cardTitle": "Your account",
-      "sampleView": "Sample view",
       "child1School": "The English School · Grade 3",
       "child2School": "The English School · Grade 1",
       "statusCollected": "Collected",
@@ -240,11 +239,11 @@
       "eyebrow": "Before you book",
       "heading": "A few quick answers",
       "q1": "How does the \"tap\" actually work?",
-      "a1": "The illustration shows a child tapping a meal card and a collection confirmation appearing for the parent. This demo has no connected reader. A collection record does not confirm that the meal was eaten.",
+      "a1": "A child taps a meal card at the counter and the parent sees a collection record. Card readers are not connected yet. A collection record does not confirm that the meal was eaten.",
       "q2": "How is payment handled here?",
-      "a2": "You review the calculated KWD total before confirming. Payment is simulated in this demo; no KNET transaction takes place.",
+      "a2": "You review the total in KWD before confirming.",
       "q3": "My child has an allergy. How does that get handled?",
-      "a3": "The programme statement names Nuts, Shellfish, Sesame and Soy. Dish records are sample information. Student allergy notes are reference notes only; the demo does not check or match allergies automatically. Contact the team about a specific dietary requirement.",
+      "a3": "Our meals are free from nuts, shellfish, sesame and soy. Allergy notes you add to a child are kept for reference only and are not matched to dishes automatically. Contact the team about a specific dietary requirement.",
       "q4": "Can I change my daily meals?",
       "a4": "Book and change meal selection by Thursday of the current week to begin meal service from Sunday of the upcoming week.",
       "footnote": "Booking, pricing, and the full parent journey: see {parents}. Platform-wide capabilities: see {features}.",
@@ -280,8 +279,8 @@
       "body1": "Select your starting month and subscription length. You only pay for working days.",
       "title2": "Choose your meals",
       "body2": "Choose your preferred meal for each day. You can update your selections before the weekly cutoff.",
-      "title3": "Pay to confirm",
-      "body3": "Accept the payment terms and pay via KNET to confirm. Book or change your meals by Thursday for service from the following Sunday."
+      "title3": "Confirm your booking",
+      "body3": "Check the total and accept the terms to confirm. Book or change your meals by Thursday for service from the following Sunday."
     },
     "schools": {
       "heading": "Bring Evo Meals to your school.",
@@ -291,7 +290,7 @@
   "featuresSection": {
     "eyebrow": "Platform features",
     "heading": "Who can do what.",
-    "intro": "Working account features and illustrative service concepts are identified separately.",
+    "intro": "What each person can do with Evo Meals.",
     "parentsTitle": "Parents",
     "parentsChip1": "Order & Subscribe",
     "parentsChip2": "Booking and notification records",
@@ -300,13 +299,13 @@
     "schoolsChip2": "Booking counts and activity",
     "studentsTitle": "Students",
     "studentsChip1": "Linked to a parent account",
-    "studentsChip2": "Card collection — illustrative",
+    "studentsChip2": "Card collection",
     "adminsTitle": "Administrators",
     "adminsChip1": "School administrator sign-in",
-    "adminsChip2": "No central admin or revenue reports",
+    "adminsChip2": "Bookings for their own school only",
     "corporateTitle": "Corporate Meals",
     "corporateChip1": "Workplace meal inquiries",
-    "corporateChip2": "Inquiry only — no corporate booking portal"
+    "corporateChip2": "Set up with our team"
   },
   "features": {
     "hero": {
@@ -328,12 +327,12 @@
       "headlineEm": "Every school day.",
       "lede": "Know what's in. Choose what's right.",
       "toastTitle": "Ahmed tapped in — lunch collected",
-      "toastSub": "12:14 PM · Arabiatta Chicken Pasta · illustrative example"
+      "toastSub": "12:14 PM · Arabiatta Chicken Pasta"
     },
     "journey": {
       "eyebrow": "How it works for you",
       "heading": "From booking to collection.",
-      "intro": "One parent journey. Payment, card tapping and push delivery are demonstrated here, not connected integrations.",
+      "intro": "One simple journey, from choosing meals to the collection record.",
       "checklist1": "Convenience",
       "checklist2": "Transparent menus",
       "checklist3": "Easy subscriptions",
@@ -342,30 +341,29 @@
       "step1Label": "Book",
       "step1Title": "Select the month",
       "step1Body": "Choose your child, the number of months, and daily meals.",
-      "step2Label": "Pay",
+      "step2Label": "Confirm",
       "step2Title": "Review the total",
-      "step2Body": "Confirm a simulated payment. No money moves in this demo.",
+      "step2Body": "Check the days and the total in KWD, then confirm your booking.",
       "step3Label": "Tap",
       "step3Title": "Your child taps in",
-      "step3Body": "The illustration shows meal-card collection at school.",
+      "step3Body": "Your child collects the meal at school with a meal card.",
       "step4Label": "Notified",
       "step4Title": "Collection recorded",
-      "step4Body": "See a collection confirmation example, not proof of eating.",
+      "step4Body": "You see that the meal was collected. It does not show whether it was eaten.",
       "phase1Label": "Before school",
       "phase1Body": "Choose the meal",
       "phase2Label": "At school",
       "phase2Body": "Child collects",
       "phase3Label": "After collection",
       "phase3Body": "You see the confirmation",
-      "headingWithoutCollection": "From booking to payment.",
-      "introWithoutCollection": "Choose your meals and confirm a simulated payment. No money moves in this demo."
+      "headingWithoutCollection": "From choosing to confirmed.",
+      "introWithoutCollection": "Choose your meals, check the total and confirm."
     },
     "collection": {
       "eyebrow": "The moment that matters",
       "heading": "Know when the meal was collected.",
       "intro": "A collection record helps you check the handover. It does not establish that your child ate the meal.",
       "cardTitle": "Your dashboard",
-      "sampleView": "Sample view",
       "mealName": "Arabiatta Chicken Pasta",
       "collectedAt": "Collected at 12:14 PM"
     },
@@ -374,7 +372,6 @@
       "heading": "One account. Every child.",
       "intro": "Add each child once — their school, class, and meal plan stay separate, but you check on all of them from the same place.",
       "cardTitle": "Your account",
-      "sampleView": "Sample view",
       "child1School": "The English School · Grade 3",
       "child2School": "The English School · Grade 1",
       "statusCollected": "Collected",
@@ -403,7 +400,7 @@
     "hero": {
       "eyebrow": "For Schools",
       "heading": "A clearer view of your school’s meal programme.",
-      "lede": "Bring parent booking and school-specific records together. Explore the working dashboard and discuss the programme your school needs.",
+      "lede": "Parents book online and your school sees its own bookings in one dashboard. Talk to us about the programme your school needs.",
       "ctaPartner": "Partner with us",
       "ctaHowItWorks": "See how the platform works"
     },
@@ -413,7 +410,6 @@
     "dashboardPreview": {
       "eyebrow": "For school administrators",
       "heading": "See the whole programme, in real time.",
-      "intro": "Illustrative record using fields available in the school dashboard. No participation or performance figures are implied.",
       "schoolName": "Kuwait English School",
       "overview": "Meal Program Overview",
       "productPreview": "Product preview",
@@ -426,9 +422,9 @@
     "partnerForm": {
       "eyebrow": "Partner with us",
       "heading": "Let's talk about your school's program.",
-      "intro": "Tell us about your school. This demo saves your inquiry; it does not send an email to a partnerships team.",
+      "intro": "Tell us about your school and what you need.",
       "introStrong": "within one business day",
-      "successMsg": "Inquiry saved in this demo. Please contact the team directly to discuss your school.",
+      "successMsg": "Thank you. Your inquiry has been received.",
       "labelSchoolName": "School name",
       "labelContactName": "Contact person",
       "labelContactRole": "Their role",
@@ -447,7 +443,7 @@
       "optOther": "Other",
       "labelMessage": "Tell us more",
       "placeholderMessage": "Anything else that would help us prepare for the conversation...",
-      "submit": "Save school inquiry",
+      "submit": "Send inquiry",
       "errSchoolName": "Enter your school's name (not digits-only).",
       "errContactName": "Enter a contact name (letters only, at least 2 characters).",
       "errEmail": "A valid email address is required.",
@@ -456,7 +452,7 @@
     },
     "operations": {
       "title1": "Programme control",
-      "body1": "Agree the menu, calendar and responsibilities before a programme starts. Configuration is a setup task, not an admin control in this demo.",
+      "body1": "Agree the menu, calendar and responsibilities before the programme starts.",
       "title2": "Visibility",
       "body2": "See bookings and status records for your school when the dashboard loads.",
       "title3": "Coordination",
@@ -518,14 +514,10 @@
   },
   "forgotPassword": {
     "title": "Reset your password",
-    "subtitle": "Enter the Civil ID or email on your account and we'll send you instructions.",
-    "successMsg": "Demo request checked. No email was sent and no password was changed. Contact the team for help.",
-    "simulatedHint": "This is a simulated flow for now — no real email is sent yet.",
-    "labelIdentifier": "Civil ID or email",
-    "placeholderIdentifier": "Civil ID or email",
-    "errIdentifier": "Enter a valid Civil ID (12 digits) or email address.",
-    "submit": "Send instructions",
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "body": "Contact Evo Meals and we will help you reset your password. Please include the name on your account. Never send us your password.",
+    "whatsapp": "Message us on WhatsApp",
+    "email": "Email us"
   },
   "dashboard": {
     "eyebrow": "Welcome back",
@@ -548,7 +540,6 @@
     "currentPeriodHeading": "Current subscription period",
     "currentPeriodHeadingPlural": "Current subscription periods",
     "periodDays": "{days} {unit}",
-    "periodPaid": "{amount} paid",
     "todaysStatusHeading": "Today's status",
     "emptyNoStudentsTitle": "No children registered yet",
     "emptyNoStudentsBody": "Add your first child to start booking meals and seeing when each meal was recorded as collected.",
@@ -572,19 +563,18 @@
     "bookMealBody": "Pick a student, a meal, and a plan — total calculates automatically.",
     "bookMealCta": "Book now",
     "historyTitle": "Booking history",
-    "historyBody": "View your paid subscriptions and download invoices.",
+    "historyBody": "View your subscriptions and download invoices.",
     "historyCta": "View history",
     "statusPendingWithoutCollection": "Booked",
     "emptyNoStudentsBodyWithoutCollection": "Add your first child to start booking meals.",
-    "emptyNotificationsBodyWithoutCollection": "Booking confirmations and reminders will show up here."
+    "emptyNotificationsBodyWithoutCollection": "Booking confirmations and reminders will show up here.",
+    "periodTotal": "Total {amount}"
   },
   "menu": {
     "eyebrow": "Our menu",
     "heading": "Explore the meals",
     "intro": "Explore main courses, sides and drinks, and filter by Junior or Senior menu before you book.",
     "allergenBanner": "Allergen information available per dish",
-    "commitment1": "Programme exclusions and dish records are shown separately below.",
-    "commitment2": "Dish images and nutrition are reference content in this demo. Confirm current food details before ordering.",
     "ingredientsLabel": "Ingredients:",
     "kcal": "kcal",
     "protein": "Protein",
@@ -609,8 +599,6 @@
     "labelStartDate": "Start date",
     "labelDays": "Number of days",
     "totalDue": "Total due",
-    "confirmCta": "Confirm & Pay via KNET (demo)",
-    "knetHint": "KNET is Kuwait's national payment network — the same one your bank card already uses. Demo only here, no real payment is processed.",
     "agePortionHint": "Booking for {className}.",
     "noSchoolDaysNote": "No school days left at {school} between {startDate} and the end of that month — try a later start date.",
     "realSchoolDayUnitOne": "real school day",
@@ -618,7 +606,6 @@
     "realSchoolDaysNote": "{count} {unit} at {school}, from {startDate} through {monthEnd}.",
     "errInvalidStudent": "Choose a valid student.",
     "errNoSchoolDaysServer": "{school} has no school days left between {startDate} and the end of that month. Try a start date next month instead.",
-    "successMsg": "Booking confirmed for {name} — {amount} charged via KNET (demo — no real payment processed).",
     "errInvalidMenu": "Choose a meal from the current menu.",
     "errInvalidPlan": "Choose a daily or calendar-month plan.",
     "errInvalidDate": "Choose a valid date within the available booking calendar.",
@@ -634,15 +621,14 @@
     "summaryDays": "Days charged",
     "summaryDaysPending": "Shown with the total once dates are reviewed",
     "summaryPaymentLabel": "Payment",
-    "summaryPaymentState": "Simulated KNET payment — no real payment is processed",
     "summaryMonthlyDays": "Remaining configured school days this month"
   },
   "notifications": {
-    "bookingConfirmedRenewed": "{student} — Booking confirmed: {meal}, renewed subscription, {amount} charged.",
-    "bookingConfirmedCount": "{student} — Booking confirmed: {meal}, {count} {unit}, {amount} charged.",
-    "bookingCancelled": "{student} — Booking cancelled: {amount} refunded to your original payment method (demo — simulated).",
+    "bookingConfirmedRenewed": "{student} — Booking confirmed: {meal}, renewed subscription, total {amount}.",
+    "bookingConfirmedCount": "{student} — Booking confirmed: {meal}, {count} {unit}, total {amount}.",
+    "bookingCancelled": "{student} — Booking cancelled. The total was {amount}.",
     "renewalDue": "{student} — Subscription ending in {days} {unit}: renew to keep meals booked without a gap.",
-    "subscriptionConfirmed": "{student} — Subscription confirmed: {months} month(s), {total}. Payment simulated."
+    "subscriptionConfirmed": "{student} — Subscription confirmed: {months} month(s), total {total}."
   },
   "about": {
     "hero": {
@@ -688,7 +674,7 @@
     "hero": {
       "eyebrow": "Contact",
       "heading": "Let's talk.",
-      "lede": "Use the listed direct channels for support, or explore the demo form."
+      "lede": "Reach us directly by email or WhatsApp, or send us a message below."
     },
     "pathways": {
       "parentTitle": "Parent support",
@@ -703,8 +689,8 @@
     },
     "form": {
       "eyebrow": "Parent support",
-      "heading": "Try the contact form",
-      "successMsg": "Demo form checked. Your message was not sent or saved. Please use email or WhatsApp to contact the team.",
+      "heading": "Send us a message",
+      "successMsg": "Thank you. Your message has been received.",
       "labelName": "Your name",
       "labelEmail": "Email",
       "labelRole": "I am a...",
@@ -713,7 +699,7 @@
       "optOther": "Other",
       "labelMessage": "Message",
       "placeholderMessage": "How can we help?",
-      "submit": "Check demo message",
+      "submit": "Send message",
       "footnote": "You can also reach us directly using the contact details in the footer below.",
       "errRequired": "Name, email, and a short message are required.",
       "errName": "Enter your full name (letters only, at least 2 characters).",
@@ -795,9 +781,9 @@
   "history": {
     "eyebrow": "Order history",
     "heading": "Booking history",
-    "intro": "View your past subscriptions and download their invoices.",
+    "intro": "View your subscriptions and download their invoices.",
     "emptyTitle": "No bookings yet",
-    "emptyBody": "Your paid subscriptions and invoices will appear here.",
+    "emptyBody": "Your subscriptions and invoices will appear here.",
     "emptyCta": "Book your first meal",
     "colStudent": "Child",
     "colMeal": "Meal",
@@ -812,8 +798,8 @@
     "colSchool": "School",
     "colMonths": "Months covered",
     "colMealDays": "Meal days",
-    "colPaid": "Paid on",
-    "colInvoice": "Invoice"
+    "colInvoice": "Invoice",
+    "colBooked": "Booked on"
   },
   "profile": {
     "eyebrow": "Your account",
@@ -860,7 +846,7 @@
     "submit": "Sign in",
     "notAdminPre": "Parent, not a school administrator?",
     "goToParentLogin": "Go to parent login",
-    "errInvalid": "Email or password is incorrect. Try the demo login shown below.",
+    "errInvalid": "Email or password is incorrect.",
     "errEmail": "Enter a valid email address.",
     "errEmailFormat": "Enter a valid email address."
   },
@@ -896,9 +882,9 @@
     "statPendingWithoutCollection": "Meals in the next 7 days",
     "colMonths": "Months covered",
     "colMealDays": "Meal days",
-    "colPaid": "Paid on",
     "dishBreakdown": "Scheduled dishes: today and the next 7 days",
-    "noScheduledMeals": "No meals scheduled in this period."
+    "noScheduledMeals": "No meals scheduled in this period.",
+    "colBooked": "Booked on"
   },
   "adminNav": {
     "tag": "School Admin",
@@ -922,14 +908,13 @@
     "sesame": "Sesame",
     "soy": "Soy",
     "dishExclusions": "Recorded exclusions:",
-    "dishSource": "Sample dish data · nutrition and exclusions are not independently verified.",
+    "dishSource": "Nutrition and exclusions have not been confirmed by the kitchen yet.",
     "details": "Meal details",
     "notRecorded": "Not recorded"
   },
   "collection": {
-    "reader": "MEAL COLLECTION · EXAMPLE",
-    "student": "Student card",
-    "replay": "Play collection example"
+    "reader": "MEAL COLLECTION",
+    "student": "Student card"
   },
   "serverError": {
     "heading": "Something went wrong on our side.",
@@ -948,19 +933,18 @@
     "hero": {
       "eyebrow": "Corporate Meals",
       "heading": "Fresh daily meals for office teams.",
-      "lede": "Book a month of working-day meals, choose what you eat each day, and pay once — the same simple booking flow our schools use.",
+      "lede": "Plan a month of working-day meals and choose what you eat each day — the same simple approach our schools use.",
       "cta": "Set up workplace meals"
     },
     "point1": "Monthly subscription, charged for working days only",
     "point2": "Choose your meal for every day, change it later",
-    "point3": "Secure KNET payment",
+    "point3": "One clear monthly total in KWD",
     "howBookingWorks": "How booking works",
-    "simulated": "Payments in this demo are simulated. No real payment is processed.",
     "form": {
       "eyebrow": "Corporate Meals",
       "heading": "Set up meals for your workplace.",
-      "intro": "This demo saves your corporate inquiry, but does not notify an external team.",
-      "successMsg": "Corporate inquiry saved in the demo. Contact the team directly to discuss workplace meals.",
+      "intro": "Tell us about your team and we can plan daily meals together.",
+      "successMsg": "Thank you. Your inquiry has been received.",
       "labelOrgName": "Company name",
       "labelContactName": "Contact name",
       "labelEmail": "Work email",
@@ -968,7 +952,7 @@
       "labelScale": "Number of employees",
       "labelMessage": "Message",
       "placeholderMessage": "Tell us about meals for your workplace.",
-      "submit": "Save corporate inquiry",
+      "submit": "Send inquiry",
       "errOrgName": "Enter your company's name (not digits-only).",
       "errContactName": "Enter a contact name (letters only, at least 2 characters).",
       "errEmail": "A valid email address is required.",
@@ -991,11 +975,10 @@
       "review": "Review subscription",
       "meals": "Choose your meals",
       "terms": "Payment terms",
-      "payment": "Payment summary",
-      "knet": "KNET payment",
+      "payment": "Booking summary",
+      "knet": "Confirm booking",
       "confirmation": "Subscription confirmed"
     },
-    "calendarNote": "Meal dates follow your school's academic calendar. Meals are charged and served on working days only. This demo uses an illustrative placeholder calendar.",
     "bookNow": "Book Now",
     "leadBanner": "Book and change meal selection by Thursday of the current week to begin meal service from Sunday of the upcoming week.",
     "bookingDate": "Booking date",
@@ -1006,9 +989,8 @@
     "startAgain": "Choose months again",
     "paymentMethod": "Payment method",
     "knet": "KNET",
-    "payable": "Payable amount",
-    "simulated": "Simulated payment — no real payment is processed",
-    "continuePayment": "Continue to payment",
+    "payable": "Total",
+    "continuePayment": "Continue",
     "pay": "Pay",
     "confirmed": "Your subscription is confirmed. Your selected meals are saved.",
     "invoice": "Download invoice",
@@ -1026,8 +1008,8 @@
     "locked": "Changes closed",
     "saveMeals": "Save meals",
     "saved": "Meal choices saved.",
-    "proceed": "Proceed to pay",
-    "saveBeforeProceed": "Save your meal changes before proceeding to payment or switching months.",
+    "proceed": "Continue",
+    "saveBeforeProceed": "Save your meal changes before continuing or switching months.",
     "bookMore": "Book more months",
     "errors": {
       "invalidDate": "The date is invalid. Please choose your months again.",
@@ -1047,7 +1029,9 @@
     },
     "regularMeal": "Regular Meal",
     "selectedMeals": "Your selected meals",
-    "chooseReplacement": "Choose a meal from the updated menu"
+    "chooseReplacement": "Choose a meal from the updated menu",
+    "calendarNote": "Meal dates currently follow a Sunday to Thursday school week with provisional holidays. Dates may change once the school calendar is confirmed. Only meal days are counted in the total.",
+    "confirmBooking": "Confirm booking"
   },
   "invoice": {
     "heading": "Invoice",
@@ -1063,14 +1047,11 @@
     "rate": "Rate (KWD)",
     "amount": "Amount (KWD)",
     "total": "Total",
-    "payment": "Payment method: KNET (simulated — no real payment processed)"
+    "payment": "Payment method: KNET"
   },
   "mealQueue": {
     "eyebrow": "What lands in your kitchen",
     "heading": "What an order record can show.",
-    "intro": "The queue below is an illustrative example, not a live feed.",
-    "cardHeading": "Example order records",
-    "sampleTag": "Illustrative example",
     "colStudent": "Student",
     "colSchool": "School",
     "colMeal": "Meal",
@@ -1080,8 +1061,7 @@
     "row1Student": "Ahmed A.",
     "row2Student": "Sara A.",
     "row3Student": "Student C.",
-    "schoolThird": "The English School",
-    "footnote": "Illustrative records only. No orders are transmitted to a kitchen by this demo."
+    "schoolThird": "The English School"
   },
   "schoolMenu": {
     "selectTitle": "Select your school",
@@ -1114,5 +1094,9 @@
     "estimateNote": "Based on an assumed recipe and portion. Actual values may differ.",
     "assumedPortion": "Assumed portion",
     "seeMenu": "See the menu"
+  },
+  "payments": {
+    "inactive": "Online payment is not active yet. No money has been taken.",
+    "inactiveFaq": "Online payment is not active yet, so no money is taken when you book."
   }
 }
