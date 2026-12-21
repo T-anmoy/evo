@@ -2384,3 +2384,13 @@ th{text-align:start;}
 .site-links-mobile a.btn-outline-light{color:var(--white);}
 @media(max-width:900px){.admin-header .app-user > span{display:none;}}
 .selected-meals summary,.student-notes summary{display:flex; align-items:center; min-height:44px; cursor:pointer;}
+
+/* Corporate page: three equal points on the same width as the menu below. */
+.corporate-points{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+.corporate-points .benefit-card-icon svg{flex:none;}
+.corporate-points p{margin:0;font-weight:600;line-height:1.5;color:var(--green-900);}
+@media(max-width:767px){
+  .corporate-points{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:12px;}
+  .corporate-points .benefit-card{display:flex;align-items:center;gap:16px;padding:20px;}
+  .corporate-points .benefit-card-icon{flex:none;margin:0;}
+}

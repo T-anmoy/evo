@@ -108,3 +108,8 @@ test('the company preparing the food is called the catering partner on every pag
  for(const route of ['/','/about','/schools','/terms','/privacy']){const page=(await visitor(route)).body;assert.match(page,/catering partner/i,route);assert.doesNotMatch(page,/meal provider/i,route);}
  for(const route of ['/ar','/ar/about','/ar/schools']){const page=(await visitor(route)).body;assert.match(page,/شريك تموين|شركاء التموين/,route);assert.doesNotMatch(page,/لتوفير الوجبات —|شركات توفير الوجبات|مزوّد الوجبات/,route);}
 });
+test('the corporate page shows its three points as cards with icons',async()=>{
+ const visitor=client();
+ for(const route of ['/corporate-meals','/ar/corporate-meals']){const list=(await visitor(route)).body.match(/<ul class="corporate-points">[\s\S]*?<\/ul>/)[0];
+  assert.equal((list.match(/<li class="benefit-card">/g)||[]).length,3);assert.equal((list.match(/<svg/g)||[]).length,3);}
+});
