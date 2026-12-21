@@ -1,9 +1,13 @@
 'use strict';
 const {createHash}=require('node:crypto');
+// Spelling mistakes in the supplied menu. The snapshot stays as received; dishes are
+// matched by source id, so correcting the shown name does not affect the import.
+const SPELLING={Safforn:'Saffron'};
+const shownName=name=>name.replace(/[A-Za-z]+/g,word=>Object.hasOwn(SPELLING,word)?SPELLING[word]:word);
 // Offline, transactional import: startup never depends on the client's server.
 module.exports=function importMenu(sql, snapshot=require('../data/live-menu.json')) {
  const assignments=require('../data/catalogue-assignments.json');
- const digest=createHash('sha256').update(JSON.stringify({snapshot,assignments})).digest('hex');
+ const digest=createHash('sha256').update(JSON.stringify({snapshot,assignments,spelling:SPELLING})).digest('hex');
  if(sql.prepare('SELECT digest FROM menu_imports WHERE source=?').get(snapshot.source)?.digest===digest) return;
  sql.transaction(()=>{
   for(const school of snapshot.schools){
@@ -29,7 +33,7 @@ module.exports=function importMenu(sql, snapshot=require('../data/live-menu.json
     sql.prepare(`INSERT INTO menu_items(name,tag,category,source_key,source_url,source_image,audiences,nutrition_known)
       VALUES(?,?,?,?,?,?,?,0) ON CONFLICT(source_key) DO UPDATE SET name=excluded.name,tag=excluded.tag,category=excluded.category,
       source_url=excluded.source_url,source_image=excluded.source_image,audiences=excluded.audiences,active=1,nutrition_known=0`)
-      .run(row.m_ItemName,row.m_MealCategory,category,key,snapshot.source,`/images/menu/live/${filename.replace(/\.[^.]+$/, '.webp')}`,JSON.stringify(audiences));
+      .run(shownName(row.m_ItemName),row.m_MealCategory,category,key,snapshot.source,`/images/menu/live/${filename.replace(/\.[^.]+$/, '.webp')}`,JSON.stringify(audiences));
     const id=sql.prepare('SELECT id FROM menu_items WHERE source_key=?').get(key).id;
     sql.prepare('INSERT INTO school_menu_items(school_id,menu_item_id) VALUES(?,?)').run(local.id,id);
    }

@@ -300,13 +300,21 @@ test('live catalogue exactly matches every source dish and audience, with local 
  assert.deepEqual(Object.values(source.categories).map(rows=>rows.length),[97,4,6,0]);
  for(const [category,rows] of Object.entries(source.categories))for(const row of rows){
   const item=items.find(m=>m.source_key===`${source.branchId}:${row.m_ItemId}:${row.m_MealCategoryId}`);
-  assert.ok(item);assert.equal(item.name,row.m_ItemName);assert.equal(item.category,category);
+  assert.ok(item);assert.equal(item.name,row.m_ItemName.replace('Safforn','Saffron'));assert.equal(item.category,category);
   assert.equal(item.tag,row.m_MealCategory);assert.ok(JSON.parse(item.audiences).includes(row.m_StdCatg));
   assert.equal(item.nutrition_known,0);assert.equal(item.source_url,snapshot.source);
   const image=fs.readFileSync(path.join(__dirname,'../public',item.source_image));
   assert.equal(image.subarray(0,4).toString(),'RIFF');assert.equal(image.subarray(8,12).toString(),'WEBP');
  }
  assert.equal(items.reduce((n,item)=>n+JSON.parse(item.audiences).length,0),107);
+});
+test('the supplied Safforn spelling is corrected on new and existing databases',async()=>{
+ const importer=require('../db/import-menu');const dish=()=>sql.prepare("SELECT id,name,active FROM menu_items WHERE source_key='1004:33:1'").get();
+ const before=dish();assert.equal(before.name,'Butter Chicken & Saffron Rice');assert.equal(db.getSchoolMenuItems(3).find(m=>m.id===before.id).nutrition.length,2);
+ // A database imported before the correction has the old name and the old digest.
+ sql.prepare("UPDATE menu_items SET name='Butter Chicken & Safforn Rice' WHERE id=?").run(before.id);sql.prepare("UPDATE menu_imports SET digest='before-correction'").run();
+ importer(sql);assert.deepEqual(dish(),before);
+ for(const route of ['/','/ar','/menu','/parents','/corporate-meals','/ar/corporate-meals']){const {body}=await request(route);assert.match(body,/Saffron Rice/,route);assert.doesNotMatch(body,/Safforn/,route);}
 });
 test('source import is idempotent, preserves history and rolls back invalid changes',()=>{
  const importer=require('../db/import-menu');const source=require('../data/live-menu.json');

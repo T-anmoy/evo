@@ -44,7 +44,7 @@ Numbers below are estimates. Columns show assumed serving grams, kcal, protein/c
 | Beef Patty & Potato Fries (Baked) | Junior | 250 | 535 | 29 | 50 | 26 |
 | Beef Shepherds Pie | Junior | 260 | 400 | 22 | 32 | 21 |
 | Big Mac Burger | Junior | 180 | 500 | 28 | 31 | 28 |
-| Butter Chicken & Safforn Rice | Junior | 280 | 440 | 24 | 43 | 18 |
+| Butter Chicken & Saffron Rice | Junior | 280 | 440 | 24 | 43 | 18 |
 | Chicken & Cheese Sandwich | Junior | 190 | 445 | 34 | 32 | 18 |
 | Chicken Alfredo Pizza | Junior | 180 | 390 | 24 | 37 | 16 |
 | Chicken Biryani | Junior | 280 | 370 | 25 | 45 | 9 |
@@ -89,7 +89,7 @@ Numbers below are estimates. Columns show assumed serving grams, kcal, protein/c
 | Beef Kofta & Saffron Rice | Senior | 380 | 665 | 33 | 73 | 25 |
 | Beef Meatballs & Potato Wedges (Baked) | Senior | 360 | 605 | 35 | 56 | 27 |
 | Big Mac Burger | Senior | 250 | 690 | 39 | 43 | 39 |
-| Butter Chicken & Safforn Rice | Senior | 380 | 595 | 33 | 58 | 25 |
+| Butter Chicken & Saffron Rice | Senior | 380 | 595 | 33 | 58 | 25 |
 | Chicken & Cheese Sandwich | Senior | 270 | 630 | 49 | 46 | 26 |
 | Chicken Alfredo Pizza | Senior | 250 | 540 | 34 | 52 | 22 |
 | Chicken Biryani | Senior | 380 | 505 | 34 | 61 | 12 |
