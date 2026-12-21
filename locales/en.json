@@ -125,9 +125,9 @@
     "menuToggle": "Menu",
     "closeMenu": "Close menu",
     "closeLabel": "Close",
-    "langSwitchLabel": "Switch language",
     "checkMySchool": "Select Your School",
-    "corporate": "Corporate Meals"
+    "corporate": "Corporate Meals",
+    "languageLabel": "Language: {name}"
   },
   "footer": {
     "tagline": "School meals in Kuwait: food information, parent bookings and collection records in one place.",

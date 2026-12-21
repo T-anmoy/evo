@@ -1,6 +1,6 @@
 <a href="#main-content" class="skip-link"><%= t('a11y.skipToContent') %></a>
 <header class="site-header">
-  <% const p = locale === 'ar' ? '/ar' : ''; %>
+  <% const p = langPrefix; %>
   <div class="wrap-wide site-nav">
     <a href="<%= p %>/" class="site-logo"><%- include('brand-logo', { variant: 'on-dark' }) %></a>
     <nav class="site-links">
@@ -11,13 +11,7 @@
       <a href="<%= p %>/contact" class="<%= active === 'contact' ? 'active' : '' %>" <%= active === 'contact' ? 'aria-current="page"' : '' %>><%= t('nav.contact') %></a>
     </nav>
     <div class="site-actions">
-      <% if (typeof altLocalePath !== 'undefined' && altLocalePath) { %>
-        <div class="lang-switch" role="group" aria-label="<%= t('nav.langSwitchLabel') %>">
-          <a href="<%= locale === 'en' ? currentPath : altLocalePath %>" lang="en" hreflang="en" aria-current="<%= locale === 'en' ? 'true' : 'false' %>" class="<%= locale === 'en' ? 'is-current' : '' %>">English</a>
-          <span class="lang-switch-divider" aria-hidden="true">|</span>
-          <a href="<%= locale === 'ar' ? currentPath : altLocalePath %>" lang="ar" hreflang="ar" aria-current="<%= locale === 'ar' ? 'true' : 'false' %>" class="<%= locale === 'ar' ? 'is-current' : '' %>">العربية</a>
-        </div>
-      <% } %>
+      <%- include('lang-menu') %>
       <a href="<%= p %>/login" class="btn btn-outline-light btn-sm nav-login-action"><%= t('common.login') %></a>
       <a href="<%= p %>/register" class="btn btn-school-yellow btn-sm nav-secondary-action"><%= t('common.register') %></a>
       <button type="button" class="nav-toggle" id="siteNavToggle" aria-expanded="false" aria-controls="siteLinksMobile" aria-label="<%= t('nav.menuToggle') %>" data-open-label="<%= t('nav.closeLabel') %>" data-closed-label="<%= t('nav.menuToggle') %>">
@@ -49,13 +43,7 @@
       <a href="<%= p %>/contact" class="<%= active === 'contact' ? 'active' : '' %>" <%= active === 'contact' ? 'aria-current="page"' : '' %>><%= t('nav.contact') %></a>
     </div>
     <div class="site-links-mobile-actions">
-      <% if (typeof altLocalePath !== 'undefined' && altLocalePath) { %>
-        <div class="lang-switch lang-switch-mobile" role="group" aria-label="<%= t('nav.langSwitchLabel') %>">
-          <a href="<%= locale === 'en' ? currentPath : altLocalePath %>" lang="en" hreflang="en" aria-current="<%= locale === 'en' ? 'true' : 'false' %>" class="<%= locale === 'en' ? 'is-current' : '' %>">English</a>
-          <span class="lang-switch-divider" aria-hidden="true">|</span>
-          <a href="<%= locale === 'ar' ? currentPath : altLocalePath %>" lang="ar" hreflang="ar" aria-current="<%= locale === 'ar' ? 'true' : 'false' %>" class="<%= locale === 'ar' ? 'is-current' : '' %>">العربية</a>
-        </div>
-      <% } %>
+      <%- include('lang-menu') %>
       <a href="<%= p === '' ? '/' : p %>#app" class="btn btn-outline-light btn-sm"><%= t('common.downloadApp') %></a>
     </div>
   </nav>

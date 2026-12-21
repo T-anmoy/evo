@@ -1,6 +1,6 @@
 <% if (multipleSchools) { %><dialog class="terms-dialog school-selector" id="school-selector" aria-labelledby="school-selector-title">
   <div class="terms-dialog-head"><h2 id="school-selector-title"><%= t('schoolMenu.selectTitle') %></h2></div>
-  <form method="GET" action="<%= locale === 'ar' ? '/ar' : '' %>/parents#school-menu">
+  <form method="GET" action="<%= langPrefix %>/parents#school-menu">
     <fieldset class="school-choices"><legend class="sr-only"><%= t('schoolMenu.selectTitle') %></legend>
       <% getSchools().forEach(s => { %><label class="school-choice"><input type="radio" name="school" value="<%= s.slug %>" required <%= selectedSchool?.id === s.id ? 'checked' : '' %>><span><%= s.name %></span></label><% }) %>
     </fieldset>

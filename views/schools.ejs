@@ -17,7 +17,7 @@
       <p class="lede"><%= t('schools.hero.lede') %></p>
       <div class="hero-actions">
         <a href="#partner-form" class="btn btn-light"><%= t('schools.hero.ctaPartner') %></a>
-        <a href="<%= locale === 'ar' ? '/ar/how-it-works' : '/how-it-works' %>" class="btn btn-outline-light"><%= t('schools.hero.ctaHowItWorks') %></a>
+        <a href="<%= localePath('/how-it-works') %>" class="btn btn-outline-light"><%= t('schools.hero.ctaHowItWorks') %></a>
       </div>
     </div>
   </div>
@@ -40,7 +40,7 @@
         <div class="alert alert-success" role="status"><%- include('partials/success-icon') %><span><%= t('schools.partnerForm.successMsg') %></span></div>
       <% } else { %>
         <% var fd = (typeof formData !== 'undefined' && formData) ? formData : {}; var errs = (typeof errors !== 'undefined' && errors) ? errors : {}; %>
-        <form method="POST" action="<%= locale === 'ar' ? '/ar/schools/inquiry' : '/schools/inquiry' %>" id="schoolInquiryForm" novalidate>
+        <form method="POST" action="<%= localePath('/schools/inquiry') %>" id="schoolInquiryForm" novalidate>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="field <%= errs.organizationName ? 'invalid' : '' %>">
             <label for="schoolOrgName"><%= t('schools.partnerForm.labelSchoolName') %></label>

@@ -1,0 +1,14 @@
+<% if (languageLinks.length) { const currentLanguage = languageLinks.find(l => l.current); %>
+<details class="lang-menu" data-lang-menu>
+  <summary aria-label="<%= t('nav.languageLabel', { name: currentLanguage.name }) %>">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>
+    <span><%= currentLanguage.name %></span>
+    <svg class="lang-menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <ul>
+    <% languageLinks.forEach(l => { %><li><a href="<%= l.href %>" lang="<%= l.code %>" hreflang="<%= l.code %>"<%- l.current ? ' aria-current="true"' : '' %>>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      <span dir="<%= l.dir %>"><%= l.name %></span></a></li><% }) %>
+  </ul>
+</details>
+<% } %>

@@ -37,7 +37,7 @@
     <a class="btn btn-outline" href="/booking/new?student=<%= student.id %>"><%= t('subscription.startAgain') %></a>
   <% } else if (step === 'terms') { %>
     <div class="card">
-      <% if (locale === 'ar') { %><p><%= t('termsDialog.englishNote') %></p><% } %>
+      <% if (locale !== 'en') { %><p><%= t('termsDialog.englishNote') %></p><% } %>
       <div class="legal-content" lang="en" dir="ltr"><%- include('partials/terms-content') %></div>
       <form method="POST" action="/booking/accept-terms"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="token" value="<%= draft.token %>">
         <button class="btn btn-primary"><%= t('termsDialog.accept') %></button><a href="/booking/meals" class="btn btn-outline"><%= t('termsDialog.decline') %></a>

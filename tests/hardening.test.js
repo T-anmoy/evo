@@ -168,7 +168,7 @@ test('an unhandled error returns a generic page, not a stack trace', async () =>
     res.locals.locale = 'en'; res.locals.lang = 'en'; res.locals.dir = 'ltr';
     res.locals.cspNonce = 'test-nonce';
     res.locals.currentPath = req.originalUrl; res.locals.origin = 'http://test';
-    res.locals.altLocalePath = null;
+    res.locals.languageAlternates = []; res.locals.languageLinks = [];
     next();
   });
   probeApp.get('/boom', () => { throw new Error('deliberate failure at /Users/secret/path/detail.js'); });

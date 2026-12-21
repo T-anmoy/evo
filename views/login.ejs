@@ -28,14 +28,14 @@
           <label for="password"><%= t('login.labelPassword') %></label>
           <input form="loginForm" type="password" id="password" name="password" autocomplete="current-password" placeholder="<%= t('login.placeholderPassword') %>" required data-validate="required" aria-describedby="password-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.password) ? 'true' : 'false' %>">
           <div class="field-error" id="password-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= t('common.valRequired') %></span></div>
-          <div style="text-align:end; margin-top:6px;"><a href="<%= locale === 'ar' ? '/ar/forgot-password' : '/forgot-password' %>" style="color:var(--accent-green); font-weight:600; font-size:15px;"><%= t('login.forgotPassword') %></a></div>
+          <div style="text-align:end; margin-top:6px;"><a href="<%= localePath('/forgot-password') %>" style="color:var(--green-600); font-weight:600; font-size:15px;"><%= t('login.forgotPassword') %></a></div>
         </section>
         <button form="loginForm" type="submit" class="btn btn-primary" style="width:100%;"><%= t('login.submit') %></button>
 
-      <div class="auth-foot"><%= t('login.noAccount') %> <a href="<%= locale === 'ar' ? '/ar/register' : '/register' %>" style="color:var(--accent-green); font-weight:600;"><%= t('login.signUp') %></a></div>
+      <div class="auth-foot"><%= t('login.noAccount') %> <a href="<%= localePath('/register') %>" style="color:var(--green-600); font-weight:600;"><%= t('login.signUp') %></a></div>
     </section>
   </main>
-  <form id="loginForm" method="POST" action="<%= locale === 'ar' ? '/ar/login' : '/login' %>" novalidate>
+  <form id="loginForm" method="POST" action="<%= localePath('/login') %>" novalidate>
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   </form>
 </body>

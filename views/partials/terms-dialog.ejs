@@ -3,7 +3,7 @@
     <h2 id="terms-dialog-title" tabindex="-1" autofocus><%= t('termsDialog.title') %></h2>
     <button type="button" class="btn btn-outline" data-dialog-close><%= t('termsDialog.close') %></button>
   </div>
-  <% if (locale === 'ar') { %><p><%= t('termsDialog.englishNote') %></p><% } %>
+  <% if (locale !== 'en') { %><p><%= t('termsDialog.englishNote') %></p><% } %>
   <div class="terms-dialog-body legal-content" lang="en" dir="ltr" tabindex="0">
     <%- include('terms-content') %>
   </div>

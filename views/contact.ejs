@@ -20,7 +20,7 @@
 
 <section class="section contact-channels"><div class="wrap contact-channels-inner" data-reveal="up">
   <div><h2><%= t('contact.pathways.parentTitle') %></h2><p><%= t('contact.pathways.parentBody') %></p><div class="action-row"><a href="mailto:info@evo360.tech" class="btn btn-primary"><bdi>info@evo360.tech</bdi></a><a href="https://wa.me/96599570836" class="btn btn-outline"><bdi>WhatsApp · +965 9957 0836</bdi></a></div></div>
-  <nav class="contact-role-links"><a href="<%= locale === 'ar' ? '/ar/schools' : '/schools' %>#partner-form"><%= t('contact.pathways.schoolTitle') %> →</a><a href="<%= locale === 'ar' ? '/ar/corporate-meals/register' : '/corporate-meals/register' %>"><%= t('nav.corporate') %> →</a></nav>
+  <nav class="contact-role-links"><a href="<%= localePath('/schools') %>#partner-form"><%= t('contact.pathways.schoolTitle') %> →</a><a href="<%= localePath('/corporate-meals/register') %>"><%= t('nav.corporate') %> →</a></nav>
 </div></section>
 
 <section class="section on-tint" id="parent-support">
@@ -38,7 +38,7 @@
     <div class="card">
       <% var cv = (typeof values !== 'undefined' && values) ? values : {}; %>
       <% var ce = (typeof errors !== 'undefined' && errors) ? errors : {}; %>
-      <form method="POST" action="<%= locale === 'ar' ? '/ar/contact' : '/contact' %>" novalidate>
+      <form method="POST" action="<%= localePath('/contact') %>" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="field <%= ce.name ? 'invalid' : '' %>">
           <label for="contactName"><%= t('contact.form.labelName') %></label>

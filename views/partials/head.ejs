@@ -4,6 +4,7 @@
 <% if (typeof description !== 'undefined' && description) { %>
 <meta name="description" content="<%= description %>">
 <% } %>
+<meta name="theme-color" content="#0B5D3B">
 <link rel="icon" type="image/png" href="/images/brand/evo-mark.png">
 <% if (typeof origin !== 'undefined' && typeof currentPath !== 'undefined') {
      const ogUrl = (origin + currentPath).split('?')[0];
@@ -14,7 +15,7 @@
 <meta property="og:title" content="<%= ogTitle %>">
 <% if (typeof description !== 'undefined' && description) { %><meta property="og:description" content="<%= description %>"><% } %>
 <meta property="og:url" content="<%= ogUrl %>">
-<meta property="og:locale" content="<%= locale === 'ar' ? 'ar_KW' : 'en_US' %>">
+<meta property="og:locale" content="<%= language.ogLocale %>">
 <meta property="og:image" content="<%= origin %>/images/hero-desktop.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<%= ogTitle %>">
@@ -23,17 +24,13 @@
 <% if (typeof origin !== 'undefined' && typeof currentPath !== 'undefined') { %>
 <link rel="canonical" href="<%= (origin + currentPath).split('?')[0] %>">
 <% } %>
-<% if (typeof altLocalePath !== 'undefined' && altLocalePath && typeof origin !== 'undefined') {
-     const enHref = locale === 'ar' ? origin + altLocalePath : origin + currentPath;
-     const arHref = locale === 'ar' ? origin + currentPath : origin + (altLocalePath.startsWith('/ar') ? altLocalePath : '/ar' + (altLocalePath === '/' ? '' : altLocalePath));
-%>
-<link rel="alternate" hreflang="en" href="<%= enHref.split('?')[0] %>">
-<link rel="alternate" hreflang="ar" href="<%= arHref.split('?')[0] %>">
-<link rel="alternate" hreflang="x-default" href="<%= enHref.split('?')[0] %>">
+<% if (typeof languageAlternates !== 'undefined' && languageAlternates.length) { languageAlternates.forEach(({ code, path }) => { %>
+<link rel="alternate" hreflang="<%= code %>" href="<%= origin + path %>">
+<% }) %><link rel="alternate" hreflang="x-default" href="<%= origin + languageAlternates[0].path %>">
 <% } %>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?<%= locale === 'ar' ? 'family=Cairo:wght@400;500;600;700;800' : 'family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600' %>&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?<%- language.fonts.replaceAll('&', '&amp;') %>&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css?v=<%= assetVersion('css/style.css') %>">
 <noscript><style>.faq-summary .plus{display:none;}</style></noscript>
 <script nonce="<%= cspNonce %>">
@@ -56,3 +53,4 @@
 </script>
 <script src="/vendor/gsap.min.js" defer></script>
 <script src="/js/motion.js?v=<%= assetVersion('js/motion.js') %>" defer></script>
+<script src="/js/lang-menu.js?v=<%= assetVersion('js/lang-menu.js') %>" defer></script>

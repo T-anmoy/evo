@@ -4,7 +4,7 @@
    when scripts run and the visitor has not asked for less motion. */
 const flowing = dishes.filter(m => m.name !== 'No Drink');
 const rows = [flowing.filter((m, i) => i % 2 === 0), flowing.filter((m, i) => i % 2 === 1)];
-const menuPath = (locale === 'ar' ? '/ar' : '') + '/parents';
+const menuPath = langPrefix + '/parents';
 const categoryAnchor = m => selectedSchool ? `#school-${selectedSchool.id}-panel-${m.category}` : '#school-menu';
 %>
 <div class="dish-marquee" data-dish-marquee>

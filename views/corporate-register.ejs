@@ -20,7 +20,7 @@
         <div class="alert alert-success" role="status"><%- include('partials/success-icon') %><span><%= t('corporate.form.successMsg') %></span></div>
       <% } else { %>
         <% var fd = (typeof formData !== 'undefined' && formData) ? formData : {}; var errs = (typeof errors !== 'undefined' && errors) ? errors : {}; %>
-        <form method="POST" action="<%= locale === 'ar' ? '/ar/corporate-meals/inquiry' : '/corporate-meals/inquiry' %>" id="corporateInquiryForm" novalidate>
+        <form method="POST" action="<%= localePath('/corporate-meals/inquiry') %>" id="corporateInquiryForm" novalidate>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="field <%= errs.organizationName ? 'invalid' : '' %>">
             <label for="corporateOrgName"><%= t('corporate.form.labelOrgName') %></label>

@@ -125,9 +125,9 @@
     "menuToggle": "القائمة",
     "closeMenu": "إغلاق القائمة",
     "closeLabel": "إغلاق",
-    "langSwitchLabel": "تبديل اللغة",
     "checkMySchool": "اختر مدرستك",
-    "corporate": "وجبات الشركات"
+    "corporate": "وجبات الشركات",
+    "languageLabel": "اللغة: {name}"
   },
   "footer": {
     "tagline": "وجبات المدارس في الكويت: معلومات الطعام وحجوزات أولياء الأمور وسجلات الاستلام في مكان واحد.",

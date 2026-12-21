@@ -22,7 +22,7 @@ const {
   isValidName, isValidEmail, isValidCivilId, isValidPhone, isValidOrgName, isValidClass, isValidSection, CLASSES, SECTIONS,
   isStrongPassword, isValidSchool, isValidAllergies
 } = require('./lib/validate');
-const { t: translate, SUPPORTED_LOCALES } = require('./lib/i18n');
+const { t: translate, LANGUAGES, SUPPORTED_LOCALES, DEFAULT_LOCALE, languageFor, localePath, localizedRoutes, parseLocalizedPath } = require('./lib/i18n');
 
 if (!process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET is not set — copy .env.example to .env and set one before starting the server.');
@@ -150,7 +150,6 @@ app.use(session({
 //    the auth/session layer — out of scope for a localization pass) and
 //    are always visited with a session already in place, so they use a
 //    session-stored preference instead, switched via GET /locale/:lang.
-const AR_PREFIX = '/ar';
 const SESSION_LOCALE_PATH_PREFIXES = [
   '/dashboard', '/students', '/booking', '/menu', '/history', '/profile',
   '/staff', '/notifications', '/school-admin', '/subscriptions', '/admin'
@@ -162,21 +161,15 @@ const SESSION_LOCALE_PATH_PREFIXES = [
 // crawler must never be pointed at an hreflang alternate that 404s (e.g.
 // /ar/privacy, which doesn't exist), and a page-with-no-Arabic-route must
 // never claim to have a canonical link to a language variant it doesn't have.
-const BILINGUAL_PAGES = ['/', '/schools', '/parents', '/how-it-works', '/login', '/register', '/forgot-password', '/corporate-meals', '/corporate-meals/register', '/about', '/contact'];
+const TRANSLATED_PAGES = ['/', '/schools', '/parents', '/how-it-works', '/login', '/register', '/forgot-password', '/corporate-meals', '/corporate-meals/register', '/about', '/contact'];
 
 app.use((req, res, next) => {
   const p = req.path;
-  const isArabicUrl = p === AR_PREFIX || p.startsWith(AR_PREFIX + '/');
+  const page = parseLocalizedPath(p);
   const isSessionLocaleRoute = SESSION_LOCALE_PATH_PREFIXES.some(prefix => p === prefix || p.startsWith(prefix + '/'));
-
-  let locale;
-  if (isArabicUrl) {
-    locale = 'ar';
-  } else if (isSessionLocaleRoute) {
-    locale = (req.session && req.session.locale === 'ar') ? 'ar' : 'en';
-  } else {
-    locale = 'en'; // unprefixed public/pre-auth pages are always English
-  }
+  // Unprefixed public and pre-auth pages are always in the default language.
+  const language = isSessionLocaleRoute ? languageFor(req.session?.locale) : page.language;
+  const locale = language.code;
 
   const requestedSchool = db.getSchoolBySlug(req.query.school);
   if (requestedSchool) req.session.selectedSchool = requestedSchool.slug;
@@ -192,24 +185,25 @@ app.use((req, res, next) => {
   res.locals.features = FEATURES;
   res.locals.locale = locale;
   res.locals.lang = locale;
-  res.locals.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  res.locals.dir = language.dir;
+  res.locals.language = language;
+  res.locals.langPrefix = language.prefix;
+  res.locals.localePath = path => localePath(locale, path);
   res.locals.t = (key, vars) => translate(locale, key, vars);
   res.locals.currentPath = req.originalUrl;
   res.locals.origin = `${req.protocol}://${req.get('host')}`;
 
-  // Alt-locale link for the public language switcher (query string kept
-  // intact); session-locale pages don't need this — they switch via
-  // /locale/:lang instead, since there's no second URL to link to.
+  // Where each language's version of this page lives. Public pages have one
+  // address per language (query string kept); signed-in pages switch through
+  // /locale/:lang and come back. A page with no translation offers neither.
   const qsIndex = req.originalUrl.indexOf('?');
   const qs = qsIndex === -1 ? '' : req.originalUrl.slice(qsIndex);
-  if (isArabicUrl) {
-    const rest = p === AR_PREFIX ? '/' : p.slice(AR_PREFIX.length);
-    res.locals.altLocalePath = BILINGUAL_PAGES.includes(rest) ? rest + qs : null;
-  } else if (!isSessionLocaleRoute && BILINGUAL_PAGES.includes(p)) {
-    res.locals.altLocalePath = (p === '/' ? AR_PREFIX : AR_PREFIX + p) + qs;
-  } else {
-    res.locals.altLocalePath = null;
-  }
+  const isTranslated = !isSessionLocaleRoute && TRANSLATED_PAGES.includes(page.path);
+  res.locals.languageAlternates = isTranslated ? LANGUAGES.map(({ code }) => ({ code, path: localePath(code, page.path) })) : [];
+  res.locals.languageLinks = isTranslated || isSessionLocaleRoute ? LANGUAGES.map(({ code, name, dir }) => ({
+    code, name, dir, current: code === locale,
+    href: isTranslated ? localePath(code, page.path) + qs : `/locale/${code}?returnTo=${encodeURIComponent(req.originalUrl)}`
+  })) : [];
 
   next();
 });
@@ -311,8 +305,8 @@ app.locals.assetVersion = (file) => {
   assetVersions.set(file, { modified, version });
   return version;
 };
-app.locals.fmtMonth = (month, locale = 'en') => new Date(month + '-01T00:00:00Z').toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-app.locals.fmtMealDate = (date, locale = 'en') => new Date(date + 'T00:00:00Z').toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+app.locals.fmtMonth = (month, locale = 'en') => new Date(month + '-01T00:00:00Z').toLocaleDateString(languageFor(locale).dateLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+app.locals.fmtMealDate = (date, locale = 'en') => new Date(date + 'T00:00:00Z').toLocaleDateString(languageFor(locale).dateLocale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 app.locals.maskCivilId = maskCivilId;
 app.locals.moneyTaken = moneyTaken;
 app.locals.classes = CLASSES;
@@ -433,8 +427,15 @@ app.locals.dishThumb = item => {
   return name && THUMBS.has(name) ? '/images/menu/thumbs/' + name : null;
 };
 
+// Defaults for pages rendered before the locale middleware has run (an error
+// while reading the request, for example). res.locals overrides them.
+Object.assign(app.locals, {
+  t: (key, vars) => translate(DEFAULT_LOCALE, key, vars), locale: DEFAULT_LOCALE, language: LANGUAGES[0], langPrefix: '',
+  localePath: path => path, languageLinks: [], languageAlternates: []
+});
+
 function requireAuth(req, res, next) {
-  if (!req.session.parentId) return res.redirect(req.session.locale === 'ar' ? '/ar/login' : '/login');
+  if (!req.session.parentId) return res.redirect(localePath(req.session.locale, '/login'));
   res.locals.headerNotifications = db.getNotificationsForParent(req.session.parentId, 6);
   res.locals.unreadNotificationCount = db.getUnreadNotificationCount(req.session.parentId);
   next();
@@ -465,7 +466,7 @@ app.get('/health', (req, res) => {
 // duplicated view or duplicated business logic, only a duplicated route
 // registration. See the locale middleware above for how res.locals.locale
 // is actually determined from the path.
-app.get(['/', '/ar'], (req, res) => {
+app.get(localizedRoutes('/'), (req, res) => {
   res.render('home', {
     parentId: req.session.parentId,
     menuItems: db.getMenuItems(),
@@ -473,11 +474,11 @@ app.get(['/', '/ar'], (req, res) => {
   });
 });
 
-app.get(['/schools', '/ar/schools'], (req, res) => {
+app.get(localizedRoutes('/schools'), (req, res) => {
   res.render('schools', { parentId: req.session.parentId, success: req.query.success || null, errors: null, formData: null });
 });
 
-app.post(['/schools/inquiry', '/ar/schools/inquiry'], writeFormLimiter, (req, res) => {
+app.post(localizedRoutes('/schools/inquiry'), writeFormLimiter, (req, res) => {
   const { organizationName, contactName, contactRole, email, phone, scaleInfo, currentArrangement, message } = req.body;
   const t = res.locals.t;
   const errors = {};
@@ -497,28 +498,28 @@ app.post(['/schools/inquiry', '/ar/schools/inquiry'], writeFormLimiter, (req, re
     scaleInfo: (scaleInfo || '').trim(), currentArrangement: (currentArrangement || '').trim(), message: message.trim()
   });
   logger.info({ organizationName }, 'school partnership inquiry received');
-  res.redirect((req.path.startsWith('/ar') ? '/ar/schools' : '/schools') + '?success=1');
+  res.redirect(res.locals.localePath('/schools') + '?success=1');
 });
 
-app.get(['/parents', '/ar/parents'], (req, res) => {
+app.get(localizedRoutes('/parents'), (req, res) => {
   res.render('parents', {
     parentId: req.session.parentId,
     groups: res.locals.selectedSchool ? db.getMenuForSchool(res.locals.selectedSchool.id) : []
   });
 });
 
-app.get(['/caterers', '/ar/caterers'], (req, res) => res.redirect(301, (req.path.startsWith('/ar') ? '/ar' : '') + '/corporate-meals'));
+app.get(localizedRoutes('/caterers'), (req, res) => res.redirect(301, res.locals.localePath('/corporate-meals')));
 
-app.get(['/corporate-meals', '/ar/corporate-meals'], (req, res) => {
+app.get(localizedRoutes('/corporate-meals'), (req, res) => {
   const sourceSchool = db.getSchoolBySlug('the-english-school');
   res.render('corporate-meals', { parentId: req.session.parentId, groups: sourceSchool ? db.getMenuForSchool(sourceSchool.id) : [] });
 });
 
-app.get(['/corporate-meals/register', '/ar/corporate-meals/register'], (req, res) => {
+app.get(localizedRoutes('/corporate-meals/register'), (req, res) => {
   res.render('corporate-register', { parentId: req.session.parentId, success: req.query.success === '1', errors: null, formData: null });
 });
 
-app.post(['/corporate-meals/inquiry', '/ar/corporate-meals/inquiry'], writeFormLimiter, (req, res) => {
+app.post(localizedRoutes('/corporate-meals/inquiry'), writeFormLimiter, (req, res) => {
   const { organizationName, contactName, email, phone, scaleInfo, message } = req.body;
   const t = res.locals.t;
   const errors = {};
@@ -540,18 +541,18 @@ app.post(['/corporate-meals/inquiry', '/ar/corporate-meals/inquiry'], writeFormL
     scaleInfo: (scaleInfo || '').trim(), currentArrangement: '', message: message.trim()
   });
   logger.info({ organizationName }, 'corporate inquiry received');
-  res.redirect((req.path.startsWith('/ar') ? '/ar/corporate-meals/register' : '/corporate-meals/register') + '?success=1');
+  res.redirect(res.locals.localePath('/corporate-meals/register') + '?success=1');
 });
 
-app.get(['/how-it-works', '/ar/how-it-works'], (req, res) => {
+app.get(localizedRoutes('/how-it-works'), (req, res) => {
   res.render('how-it-works', { parentId: req.session.parentId });
 });
 
-app.get(['/features', '/ar/features'], (req, res) => {
-  res.redirect(301, (req.path.startsWith('/ar') ? '/ar' : '') + '/how-it-works#features');
+app.get(localizedRoutes('/features'), (req, res) => {
+  res.redirect(301, res.locals.localePath('/how-it-works#features'));
 });
 
-app.get(['/about', '/ar/about'], (req, res) => {
+app.get(localizedRoutes('/about'), (req, res) => {
   res.render('about', { parentId: req.session.parentId });
 });
 
@@ -566,11 +567,11 @@ app.get('/terms', (req, res) => {
   res.render('terms', { parentId: req.session.parentId });
 });
 
-app.get(['/contact', '/ar/contact'], (req, res) => {
+app.get(localizedRoutes('/contact'), (req, res) => {
   res.render('contact', { parentId: req.session.parentId, success: req.query.success || null, error: null, errors: {}, values: null });
 });
 
-app.post(['/contact', '/ar/contact'], writeFormLimiter, (req, res) => {
+app.post(localizedRoutes('/contact'), writeFormLimiter, (req, res) => {
   const t = res.locals.t;
   const text = value => (typeof value === 'string' ? value.trim() : '');
   const values = { name: text(req.body.name), email: text(req.body.email), role: text(req.body.role), message: text(req.body.message) };
@@ -593,35 +594,27 @@ app.post(['/contact', '/ar/contact'], writeFormLimiter, (req, res) => {
     email: values.email, phone: '', scaleInfo: '', currentArrangement: '', message: values.message
   });
   logger.info('contact message received');
-  res.redirect((req.path.startsWith('/ar') ? '/ar/contact' : '/contact') + '?success=1');
+  res.redirect(res.locals.localePath('/contact') + '?success=1');
 });
 
 // /privacy and /terms have no Arabic route registered at all (see
-// BILINGUAL_PAGES above), so they get exactly one <url> entry and no
+// TRANSLATED_PAGES above), so they get exactly one <url> entry and no
 // hreflang alternates — no fake bilingual claim to a crawler for a page
 // that isn't actually translated.
-const ENGLISH_ONLY_PAGES = ['/privacy', '/terms'];
+const UNTRANSLATED_PAGES = ['/privacy', '/terms'];
 
 app.get('/sitemap.xml', (req, res) => {
   const base = `${req.protocol}://${req.get('host')}`;
-  const arPath = (p) => (p === '/' ? '/ar' : `/ar${p}`);
+  const alternates = p => [...LANGUAGES.map(({ code }) => [code, localePath(code, p)]), ['x-default', p]]
+    .map(([hreflang, path]) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${base}${path}"/>`).join('\n');
+  const translatedEntries = TRANSLATED_PAGES.flatMap(p => localizedRoutes(p).map(path => `  <url>
+    <loc>${base}${path}</loc>
+${alternates(p)}
+  </url>`)).join('\n');
 
-  const bilingualEntries = BILINGUAL_PAGES.map(p => `  <url>
-    <loc>${base}${p}</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="${base}${p}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="${base}${arPath(p)}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${p}"/>
-  </url>
-  <url>
-    <loc>${base}${arPath(p)}</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="${base}${p}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="${base}${arPath(p)}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${p}"/>
-  </url>`).join('\n');
+  const untranslatedEntries = UNTRANSLATED_PAGES.map(p => `  <url><loc>${base}${p}</loc></url>`).join('\n');
 
-  const englishOnlyEntries = ENGLISH_ONLY_PAGES.map(p => `  <url><loc>${base}${p}</loc></url>`).join('\n');
-
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${bilingualEntries}\n${englishOnlyEntries}\n</urlset>`;
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${translatedEntries}\n${untranslatedEntries}\n</urlset>`;
   res.type('application/xml').send(body);
 });
 
@@ -630,19 +623,7 @@ app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send(
 `User-agent: *
 Allow: /
-Allow: /ar
-Allow: /schools
-Allow: /ar/schools
-Allow: /parents
-Allow: /ar/parents
-Allow: /corporate-meals
-Allow: /ar/corporate-meals
-Allow: /how-it-works
-Allow: /ar/how-it-works
-Allow: /about
-Allow: /ar/about
-Allow: /contact
-Allow: /ar/contact
+${['/', '/schools', '/parents', '/corporate-meals', '/how-it-works', '/about', '/contact'].flatMap(localizedRoutes).filter(p => p !== '/').map(p => 'Allow: ' + p).join('\n')}
 Allow: /privacy
 Allow: /terms
 Disallow: /dashboard
@@ -661,11 +642,11 @@ Sitemap: ${base}/sitemap.xml
 `);
 });
 
-app.get(['/login', '/ar/login'], (req, res) => {
+app.get(localizedRoutes('/login'), (req, res) => {
   res.render('login', { error: null, errors: {}, parentId: req.session.parentId });
 });
 
-app.post(['/login', '/ar/login'], loginLimiter, (req, res) => {
+app.post(localizedRoutes('/login'), loginLimiter, (req, res) => {
   const { civilId, password } = req.body;
   if (isValidEmail(civilId)) {
     const email = civilId.trim().toLowerCase();
@@ -673,7 +654,7 @@ app.post(['/login', '/ar/login'], loginLimiter, (req, res) => {
     if (evoAdmin && bcrypt.compareSync(typeof password === 'string' ? password : '', evoAdmin.password_hash)) {
       return startAuthenticatedSession(req, res, session => {
         session.evoAdminId = evoAdmin.id;
-        session.locale = req.path.startsWith('/ar') ? 'ar' : 'en';
+        session.locale = res.locals.locale;
       }, '/admin/menu');
     }
     const admin = db.findSchoolAdminByEmail(email);
@@ -682,7 +663,7 @@ app.post(['/login', '/ar/login'], loginLimiter, (req, res) => {
     }
     return startAuthenticatedSession(req, res, session => {
       session.schoolAdminId = admin.id;
-      session.locale = req.path.startsWith('/ar') ? 'ar' : 'en';
+      session.locale = res.locals.locale;
     }, '/school-admin/dashboard');
   }
   // Reject an obviously malformed Civil ID before ever touching the
@@ -699,7 +680,7 @@ app.post(['/login', '/ar/login'], loginLimiter, (req, res) => {
   }
   // Carry the language they logged in with into the authenticated app,
   // which has no URL-based locale of its own (see the locale middleware).
-  const locale = req.path.startsWith('/ar') ? 'ar' : 'en';
+  const locale = res.locals.locale;
   startAuthenticatedSession(req, res, (session) => {
     session.parentId = parent.id;
     session.locale = locale;
@@ -708,15 +689,15 @@ app.post(['/login', '/ar/login'], loginLimiter, (req, res) => {
 
 // No email service exists, so this page offers the team's real contact details
 // instead of a form that could not do what it promised.
-app.get(['/forgot-password', '/ar/forgot-password'], (req, res) => {
+app.get(localizedRoutes('/forgot-password'), (req, res) => {
   res.render('forgot-password', { parentId: req.session.parentId });
 });
 
-app.get(['/register', '/ar/register'], (req, res) => {
+app.get(localizedRoutes('/register'), (req, res) => {
   res.render('register', { error: null, errors: {}, parentId: req.session.parentId, values: null });
 });
 
-app.post(['/register', '/ar/register'], writeFormLimiter, (req, res) => {
+app.post(localizedRoutes('/register'), writeFormLimiter, (req, res) => {
   const { name, civilId, email, phone, password, confirmPassword, agreeTerms } = req.body;
   const t = res.locals.t;
   // Re-rendered on every failure below with the non-sensitive fields the
@@ -761,7 +742,7 @@ app.post(['/register', '/ar/register'], writeFormLimiter, (req, res) => {
     phone: (phone || '').trim(),
     passwordHash: bcrypt.hashSync(password, 10)
   });
-  const registeredLocale = req.path.startsWith('/ar') ? 'ar' : 'en';
+  const registeredLocale = res.locals.locale;
   startAuthenticatedSession(req, res, (session) => {
     session.parentId = parent.id;
     session.locale = registeredLocale;
@@ -774,13 +755,13 @@ app.post(['/register', '/ar/register'], writeFormLimiter, (req, res) => {
 // submit a real form, so it stays a single visible control and keeps
 // working without JavaScript.
 app.post('/logout', (req, res) => {
-  const home = req.session.locale === 'ar' ? '/ar' : '/';
+  const home = localePath(req.session.locale, '/');
   req.session.destroy(() => res.redirect(home));
 });
 
 // ---------- school admin auth (separate, lightweight login) ----------
 function requireSchoolAdmin(req, res, next) {
-  if (!req.session.schoolAdminId) return res.redirect(req.session.locale === 'ar' ? '/ar/login' : '/login');
+  if (!req.session.schoolAdminId) return res.redirect(localePath(req.session.locale, '/login'));
   next();
 }
 function currentSchoolAdmin(req) {
@@ -788,7 +769,7 @@ function currentSchoolAdmin(req) {
 }
 
 app.get('/school-admin/login', (req, res) => {
-  res.redirect(req.session.locale === 'ar' ? '/ar/login' : '/login');
+  res.redirect(localePath(req.session.locale, '/login'));
 });
 
 app.post('/school-admin/login', loginLimiter, (req, res) => {
@@ -809,7 +790,7 @@ app.post('/school-admin/login', loginLimiter, (req, res) => {
 });
 
 app.post('/school-admin/logout', (req, res) => {
-  const destination = req.session.locale === 'ar' ? '/ar/login' : '/login';
+  const destination = localePath(req.session.locale, '/login');
   req.session.destroy(() => res.redirect(destination));
 });
 

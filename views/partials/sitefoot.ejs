@@ -1,4 +1,4 @@
-<% const fp = locale === 'ar' ? '/ar' : ''; %>
+<% const fp = langPrefix; %>
 <footer class="site-foot">
   <div class="wrap site-foot-top">
     <div class="site-foot-brand">
@@ -26,8 +26,8 @@
         <h4><%= t('footer.companyHeading') %></h4>
         <a href="<%= fp %>/about"><%= t('footer.about') %></a>
         <a href="<%= fp %>/contact"><%= t('footer.contact') %></a>
-        <a href="/privacy"><%= t('footer.privacy') %><%= locale === 'ar' ? ' (English)' : '' %></a>
-        <a href="/terms"><%= t('footer.terms') %><%= locale === 'ar' ? ' (English)' : '' %></a>
+        <a href="/privacy"><%= t('footer.privacy') %><%= locale !== 'en' ? ' (English)' : '' %></a>
+        <a href="/terms"><%= t('footer.terms') %><%= locale !== 'en' ? ' (English)' : '' %></a>
       </div>
     </div>
   </div>

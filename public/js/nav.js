@@ -49,7 +49,7 @@
       if (!open) return;
       if (event.key === 'Escape') { event.preventDefault(); setOpen(false); }
       if (event.key === 'Tab') {
-        var items = Array.from(panel.querySelectorAll('a[href],button:not([disabled])')).filter(function(el) {return el.getClientRects().length;});
+        var items = Array.from(panel.querySelectorAll('a[href],button:not([disabled]),summary')).filter(function(el) {return el.getClientRects().length;});
         var first = items[0], last = items[items.length-1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }

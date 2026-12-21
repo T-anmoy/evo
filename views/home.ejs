@@ -37,8 +37,8 @@ const SHOW_TRUST_STATS = false;
       <h1><%= t('home.hero.headlinePre') %> <em><%= t('home.hero.headlineEm') %></em></h1>
       <p class="lede"><%= t(features.showCollection ? 'home.hero.lede' : 'home.hero.ledeWithoutCollection') %></p>
       <div class="action-row">
-        <a href="<%= locale === 'ar' ? '/ar/register' : '/register' %>" class="btn btn-school-yellow"><%= t('common.createAccount') %></a>
-        <a href="<%= locale === 'ar' ? '/ar' : '' %>/parents#school-menu"<%- multipleSchools ? ' data-school-selector' : '' %>><%= t(multipleSchools ? 'home.hero.ctaCheckSchool' : 'schoolMenu.seeMenu') %> →</a>
+        <a href="<%= localePath('/register') %>" class="btn btn-school-yellow"><%= t('common.createAccount') %></a>
+        <a href="<%= langPrefix %>/parents#school-menu"<%- multipleSchools ? ' data-school-selector' : '' %>><%= t(multipleSchools ? 'home.hero.ctaCheckSchool' : 'schoolMenu.seeMenu') %> →</a>
       </div>
     </div>
     <div class="home-hero-media-wrap">
@@ -97,7 +97,7 @@ const SHOW_TRUST_STATS = false;
   <div class="wrap">
     <%- include('partials/food-confidence', {reveal:true}) %>
     <div style="text-align:center; margin-top:24px;">
-      <a href="<%= locale === 'ar' ? '/ar/parents' : '/parents' %>#school-menu" class="btn btn-outline"><%= t('home.menuProof.cta') %></a>
+      <a href="<%= localePath('/parents') %>#school-menu" class="btn btn-outline"><%= t('home.menuProof.cta') %></a>
     </div>
   </div>
 </section>
@@ -133,8 +133,8 @@ const SHOW_TRUST_STATS = false;
       <% } else { %><ul class="proof-names"><% supportedSchools.forEach(s => { %><li><span class="proof-name"><bdi><%= s.name %></bdi></span></li><% }) %></ul><% } %>
     </div>
     <div class="proof-intro" data-reveal="up">
-      <p><%- t('home.supportedSchools.intro', { link: `<a href="${locale === 'ar' ? '/ar/contact' : '/contact'}">${t('home.supportedSchools.introLink')}</a>` }) %></p>
-      <a href="<%= locale === 'ar' ? '/ar' : '' %>/parents#school-menu" class="btn btn-school-yellow"><%= t('schoolMenu.seeMenu') %></a>
+      <p><%- t('home.supportedSchools.intro', { link: `<a href="${localePath('/contact')}">${t('home.supportedSchools.introLink')}</a>` }) %></p>
+      <a href="<%= langPrefix %>/parents#school-menu" class="btn btn-school-yellow"><%= t('schoolMenu.seeMenu') %></a>
     </div>
   </div>
 </section>
@@ -150,7 +150,7 @@ const SHOW_TRUST_STATS = false;
     </div>
     <div class="card" data-reveal="up" style="max-width:480px;">
       <div class="dash-preview-head" style="padding:0 0 14px;">
-        <strong style="font-family:var(--font-heading); font-size:15px; color:var(--brand-blue);"><%= t('home.multipleChildren.cardTitle') %></strong>
+        <strong style="font-family:var(--font-heading); font-size:15px; color:var(--green-700);"><%= t('home.multipleChildren.cardTitle') %></strong>
       </div>
       <div class="student-row">
         <div class="avatar">A</div>
@@ -181,13 +181,13 @@ const SHOW_TRUST_STATS = false;
         <div class="benefit-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg></div>
         <h3><%= t('home.b2b.schoolsTitle') %></h3>
         <p><%= t('home.b2b.schoolsBody') %></p>
-        <a href="<%= locale === 'ar' ? '/ar/schools' : '/schools' %>" class="btn btn-primary btn-sm"><%= t('home.b2b.schoolsCta') %></a>
+        <a href="<%= localePath('/schools') %>" class="btn btn-primary btn-sm"><%= t('home.b2b.schoolsCta') %></a>
       </div>
       <div class="benefit-card" data-reveal="up">
         <div class="benefit-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8 12 4l8 4-8 4-8-4Z"/><path d="M4 8v8l8 4 8-4V8"/></svg></div>
         <h3><%= t('home.b2b.corporateTitle') %></h3>
         <p><%= t('home.b2b.corporateBody') %></p>
-        <a href="<%= locale === 'ar' ? '/ar' : '' %>/corporate-meals" class="btn btn-primary btn-sm"><%= t('home.b2b.corporateCta') %></a>
+        <a href="<%= langPrefix %>/corporate-meals" class="btn btn-primary btn-sm"><%= t('home.b2b.corporateCta') %></a>
       </div>
     </div>
   </div>
@@ -267,8 +267,8 @@ const SHOW_TRUST_STATS = false;
       </div>
    </div>
     <p class="nutrition-more"><%- t('home.faq.footnote', {
-      parents: `<a href="${locale === 'ar' ? '/ar/parents' : '/parents'}">${t('home.faq.footnoteParents')}</a>`,
-      features: `<a href="${locale === 'ar' ? '/ar/how-it-works#features' : '/how-it-works#features'}">${t('home.faq.footnoteFeatures')}</a>`
+      parents: `<a href="${localePath('/parents')}">${t('home.faq.footnoteParents')}</a>`,
+      features: `<a href="${localePath('/how-it-works#features')}">${t('home.faq.footnoteFeatures')}</a>`
     }) %></p>
   </div>
 </section>
@@ -277,7 +277,7 @@ const SHOW_TRUST_STATS = false;
 <section class="cta-band"><div class="wrap closing-parent" data-reveal-group>
   <span data-reveal="up" class="eyebrow on-dark"><%= t('home.finalCta.eyebrow') %></span>
   <h2 data-reveal="up"><%= t('home.finalCta.heading') %></h2><p data-reveal="up"><%= t('home.finalCta.parentBody') %></p>
-  <div class="action-row" data-reveal="up"><a href="<%= locale === 'ar' ? '/ar/register' : '/register' %>" class="btn btn-school-yellow"><%= t('common.createAccount') %></a><a href="<%= locale === 'ar' ? '/ar/login' : '/login' %>" class="btn btn-outline-light"><%= t('common.login') %></a></div>
+  <div class="action-row" data-reveal="up"><a href="<%= localePath('/register') %>" class="btn btn-school-yellow"><%= t('common.createAccount') %></a><a href="<%= localePath('/login') %>" class="btn btn-outline-light"><%= t('common.login') %></a></div>
 </div></section>
 </main>
 

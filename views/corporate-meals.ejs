@@ -16,7 +16,7 @@
       <h1><%= t('corporate.hero.heading') %></h1>
       <p class="lede"><%= t('corporate.hero.lede') %></p>
       <div class="hero-actions">
-        <a href="<%= locale === 'ar' ? '/ar' : '' %>/corporate-meals/register" class="btn btn-light"><%= t('corporate.hero.cta') %></a>
+        <a href="<%= langPrefix %>/corporate-meals/register" class="btn btn-light"><%= t('corporate.hero.cta') %></a>
       <a href="#corporate-menu" class="btn btn-outline-light"><%= t('corporate.menuHeading') %></a>
       </div>
     </div>
@@ -25,7 +25,7 @@
 
 <section class="section"><div class="wrap">
   <ul class="checklist"><% for(let i=1;i<=3;i++){ %><li><%= t('corporate.point'+i) %></li><% } %></ul>
-  <a href="<%= locale === 'ar' ? '/ar' : '' %>/how-it-works" class="btn btn-outline"><%= t('corporate.howBookingWorks') %></a>
+  <a href="<%= langPrefix %>/how-it-works" class="btn btn-outline"><%= t('corporate.howBookingWorks') %></a>
 </div></section>
 
 <section class="section on-tint" id="corporate-menu"><div class="wrap-wide">
