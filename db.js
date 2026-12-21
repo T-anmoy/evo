@@ -74,6 +74,8 @@ require('./db/import-menu')(db);
 require('./db/nutrition-estimates').seedEstimates(db);
 ensureCalendarCoverage();
 const subscriptions = require('./db/subscriptions')(db);
+const evoAdmins = require('./db/evo-admins')(db);
+const nutrition = require('./db/nutrition');
 subscriptions.seedDemoSubscriptions(JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')));
 
 // ---------- row <-> object mapping ----------
@@ -260,10 +262,11 @@ function updateStudent(id, fields) {
 
 // ---------- Menu ----------
 function getMenuItems() {
-  return require('./db/nutrition').attachNutrition(db, db.prepare('SELECT * FROM menu_items WHERE active=1 ORDER BY (source_key IS NULL),id').all().map(mapMenuItem));
+  return nutrition.attachNutrition(db, db.prepare('SELECT * FROM menu_items WHERE active=1 ORDER BY (source_key IS NULL),id').all().map(mapMenuItem));
 }
 function findMenuItem(id) {
-  return mapMenuItem(db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id));
+  const item = mapMenuItem(db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id));
+  return item && nutrition.attachNutrition(db, [item])[0];
 }
 
 // ---------- Pricing ----------
@@ -384,7 +387,7 @@ function createInquiry(inquiry) {
 }
 
 module.exports = {
-  ...subscriptions, ...schools, ensureCalendarCoverage,
+  ...subscriptions, ...schools, ...evoAdmins, ...nutrition.nutritionEditor(db), ensureCalendarCoverage,
   resetToSeed,
   findParentByCivilId, findParentById, createParent, updateParent,
   getStudentsByParent, findStudentById, createStudent, updateStudent,

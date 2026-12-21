@@ -1093,10 +1093,104 @@
     "estimatedNutrition": "Estimated nutrition",
     "estimateNote": "Based on an assumed recipe and portion. Actual values may differ.",
     "assumedPortion": "Assumed portion",
-    "seeMenu": "See the menu"
+    "seeMenu": "See the menu",
+    "estimated": "Estimated",
+    "confirmed": "Confirmed"
   },
   "payments": {
     "inactive": "Online payment is not active yet. No money has been taken.",
     "inactiveFaq": "Online payment is not active yet, so no money is taken when you book."
+  },
+  "admin": {
+    "tabsLabel": "Evo Meals admin",
+    "tabs": {
+      "menu": "Menu nutrition",
+      "messages": "Messages"
+    },
+    "menuTitle": "Menu nutrition",
+    "menuIntro": "Edit the values parents see. Changes appear on every menu straight away.",
+    "category": "Category",
+    "allCategories": "All categories",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "filter": "Show dishes",
+    "clearFilters": "Clear filters",
+    "count": "{shown} of {total} dishes",
+    "noDishes": "No dishes match. Try another name or filter.",
+    "edit": "Edit",
+    "notOffered": "Not offered",
+    "back": "Back to all dishes",
+    "fields": {
+      "serving_g": "Portion (g)",
+      "calories": "Calories (kcal)",
+      "protein": "Protein (g)",
+      "carbs": "Carbs (g)",
+      "fat": "Fat (g)"
+    },
+    "confirmed": "Confirmed by the kitchen",
+    "original": "Original value, not changed yet.",
+    "changedBy": "Last changed by {email},",
+    "save": "Save",
+    "cancel": "Cancel",
+    "reset": "Reset to original value",
+    "fixErrors": "Nothing was saved. Check the marked fields.",
+    "done": {
+      "saved": "Saved. All menus now show these values.",
+      "reset": "The original value is back.",
+      "same": "Nothing changed, so nothing was saved."
+    },
+    "errors": {
+      "number": "Enter a number, 0 or more, with up to 2 decimals.",
+      "portion": "The portion must be more than 0 g.",
+      "limit": "This looks too high. The limit is {limit}.",
+      "macros": "Protein, carbs and fat together weigh more than this portion."
+    },
+    "historyTitle": "Change history",
+    "actions": {
+      "save": "Edited",
+      "reset": "Reset",
+      "import": "Imported"
+    },
+    "before": "Before:",
+    "after": "After:",
+    "backupTitle": "Backup",
+    "backupIntro": "Portions changed by Evo Meals: {count}. Export them to keep a copy or move them to another server.",
+    "export": "Export",
+    "import": "Import a backup",
+    "importHint": "Every value is checked first. If one is wrong, nothing is imported. Dishes not in the file stay as they are.",
+    "importFile": "Backup file",
+    "importText": "Backup text",
+    "importButton": "Import",
+    "imported": "Import complete. Portions changed: {count}.",
+    "importNothingSaved": "Nothing was imported.",
+    "importRow": "Entry {row}: {reason}",
+    "importErrors": {
+      "format": "This is not a valid Evo Meals nutrition backup.",
+      "dish": "The dish or portion does not exist on this menu.",
+      "duplicate": "The same dish and portion appears twice.",
+      "values": "One of the values is missing or not allowed."
+    },
+    "messagesTitle": "Messages",
+    "messagesIntro": "Messages sent through the website, newest first.",
+    "noMessages": "No messages yet.",
+    "typeLabel": "Message type",
+    "types": {
+      "all": "All",
+      "contact": "Contact",
+      "corporate": "Corporate",
+      "school": "School",
+      "other": "Other"
+    },
+    "message": {
+      "organization": "Organisation",
+      "role": "Role",
+      "email": "Email",
+      "phone": "Phone",
+      "size": "Size",
+      "arrangement": "Current arrangement"
+    },
+    "pagesLabel": "Pages",
+    "newer": "Newer",
+    "older": "Older"
   }
 }

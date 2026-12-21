@@ -276,7 +276,7 @@ test('source import is idempotent, preserves history and rolls back invalid chan
 test('live daily booking offers mains without fabricated calories and rejects sides',async()=>{
  const student=newStudent();const page=await begin(String(student.id));
  const items=db.getSchoolMenuItems(3);const side=items.find(m=>m.category==='side');
- assert.match(page.body,/Arabiatta Chicken Pasta/);assert.doesNotMatch(page.body,/Assorted Fruit Cup|0 kcal/);
+ assert.match(page.body,/Arabiatta Chicken Pasta/);assert.doesNotMatch(page.body,/Assorted Fruit Cup|\b0 kcal/);
  const month=page.body.match(/name="month" value="([^"]+)"/)[1];
  const dates=[...page.body.matchAll(/name="meals\[([^\]]+)\]"/g)].map(m=>m[1]);
  const choices=Object.fromEntries(dates.map(date=>[`meals[${date}]`,String(side.id)]));

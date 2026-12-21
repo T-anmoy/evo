@@ -1,22 +1,19 @@
 <%
-/* Placeholder dish illustrations (public/images/menu/) — pending real food
-   photography, same as the homepage hero placeholder. One 800x800 image
-   per dish, used identically on mobile and desktop (no responsive crops
-   needed here). Falls back to the generic icon if a menu item's name
-   doesn't exactly match one of the five mapped dishes, rather than
-   guessing or showing the wrong dish's picture. Resolved from the menu
-   item's stable record id, not its display name, so a translated or
-   corrected name can never silently drop the image. */
+/* `thumb: true` serves the 400x400 copy used in grids and the marquee, falling
+   back to the full image when a dish has none. Legacy dishes resolve through
+   the item's stable record id, never its display name alone. */
 var __slug = dishImageSlug(m);
 var __eager = typeof eager !== 'undefined' && eager;
+var __thumb = typeof thumb !== 'undefined' && thumb ? dishThumb(m) : null;
+var __alt = typeof decorative !== 'undefined' && decorative ? '' : m.name;
 %>
 <% if (m.source_image) { %>
-<img src="<%= m.source_image %>" alt="<%= m.name %>" width="800" height="800" loading="<%= __eager ? 'eager' : 'lazy' %>" decoding="async">
+<img src="<%= __thumb || m.source_image %>" alt="<%= __alt %>" width="<%= __thumb ? 400 : 800 %>" height="<%= __thumb ? 400 : 800 %>" loading="<%= __eager ? 'eager' : 'lazy' %>" decoding="async">
 <% } else if (__slug) { %>
 <picture>
   <source srcset="/images/menu/<%= __slug %>.webp" type="image/webp">
-  <img src="/images/menu/<%= __slug %>.png" alt="<%= m.name %>" width="800" height="800" loading="<%= __eager ? 'eager' : 'lazy' %>" decoding="async">
+  <img src="/images/menu/<%= __slug %>.png" alt="<%= __alt %>" width="800" height="800" loading="<%= __eager ? 'eager' : 'lazy' %>" decoding="async">
 </picture>
 <% } else { %>
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v6M8 8h8l-1 12H9L8 8Z"/></svg>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2v6M8 8h8l-1 12H9L8 8Z"/></svg>
 <% } %>

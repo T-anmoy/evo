@@ -2264,3 +2264,77 @@ th{text-align:start;}
 .nutrition-estimate-note { font-size: .75rem; line-height: 1.45; color: var(--muted); margin: .45rem 0; }
 .portion-nutrition + .portion-nutrition { border-top: 1px solid var(--line); padding-top: .5rem; }
 .portion-nutrition[hidden] { display: none; }
+
+/* Text for screen readers only. */
+.sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;}
+
+/* ---------- nutrition status tag ---------- */
+.nutrition-tag{display:inline-flex; align-items:center; padding:3px 9px; border-radius:100px; font-size:12px; font-weight:600; line-height:1.4; white-space:nowrap;}
+.nutrition-tag--estimated{background:var(--warning-bg); color:var(--warning-text);}
+.nutrition-tag--confirmed,.nutrition-tag--type{background:var(--success-bg); color:var(--success-text);}
+
+/* ---------- Evo Meals admin ---------- */
+.evo-admin-tabs{background:var(--white); border-bottom:1px solid var(--line);}
+.evo-admin-tabs .wrap{display:flex; gap:8px; overflow-x:auto;}
+.evo-admin-tabs a{display:inline-flex; align-items:center; min-height:52px; padding:0 14px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; white-space:nowrap;}
+.evo-admin-tabs a[aria-current]{color:var(--brand-blue); border-color:var(--brand-yellow);}
+.admin-filters{display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:14px; align-items:end;}
+.admin-filters .field{margin:0; min-width:0;}
+.admin-count{margin:20px 0 12px; color:var(--muted);}
+.admin-count a{display:inline-flex; align-items:center; min-height:44px; font-weight:600; text-decoration:underline;}
+.admin-dishes{list-style:none; margin:0 0 28px; padding:0; background:var(--white); border:1px solid var(--line); border-radius:var(--radius);}
+.admin-dishes > li{display:grid; grid-template-columns:64px minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) 96px 76px; gap:14px; align-items:center; padding:12px 16px;}
+.admin-dishes > li + li{border-top:1px solid var(--line);}
+.admin-dish-thumb{display:block; width:64px; height:64px; border-radius:var(--radius-sm); overflow:hidden; background:var(--surface-subtle); flex-shrink:0;}
+.admin-dish-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+.admin-dish-name h2{font-size:16px; line-height:1.35; margin:0;}
+.admin-dish-name span,.admin-dish-portion span{font-size:13px; color:var(--muted);}
+.admin-dish-portion strong{display:block; font-size:16px;}
+.admin-dish-portion small{display:block; font-size:12.5px; line-height:1.45; color:var(--muted);}
+.admin-back{display:inline-flex; align-items:center; min-height:44px; font-weight:600; text-decoration:underline;}
+.admin-dish-head{display:flex; align-items:center; gap:18px;}
+.admin-dish-head .admin-dish-thumb{width:88px; height:88px;}
+.admin-dish-head p{margin:4px 0 0;}
+.admin-portions{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:20px; align-items:start;}
+.admin-portion{margin:0 !important; min-width:0;}
+.admin-portion legend{float:inline-start; width:100%; margin-bottom:16px; font-family:var(--font-heading); font-weight:700; font-size:20px; color:var(--brand-blue);}
+.admin-fields{clear:both; display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.admin-fields .field{margin:0;}
+.admin-fields .field:first-child{grid-column:1/-1;}
+.admin-portion label.admin-confirm{display:flex; align-items:center; gap:12px; min-height:48px; margin:12px 0 4px; cursor:pointer;}
+.admin-portion .admin-confirm input{width:22px; height:22px; margin:0;}
+.admin-portion .btn{margin-top:12px;}
+.admin-save{margin-top:20px;}
+.admin-history{margin-top:28px;}
+.admin-history ol{list-style:none; margin:0; padding:0;}
+.admin-history li{padding:14px 0; border-top:1px solid var(--line); font-size:15px;}
+.admin-history li p{margin:2px 0; overflow-wrap:anywhere;}
+.admin-history li p span{color:var(--muted);}
+.admin-backup details{margin-top:14px;}
+.admin-backup summary{min-height:44px; display:flex; align-items:center; font-weight:600; cursor:pointer; text-decoration:underline;}
+.admin-backup textarea{font-family:ui-monospace,Menlo,monospace; font-size:14px;}
+.admin-types{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;}
+.admin-types a{display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid var(--line-strong); border-radius:100px; background:var(--white); font-weight:600;}
+.admin-types a[aria-current]{background:var(--brand-yellow); border-color:var(--brand-yellow); color:var(--brand-blue);}
+.admin-message header{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;}
+.admin-message h2{font-size:18px; margin:0;}
+.admin-message time{margin-inline-start:auto; color:var(--muted); font-size:14px;}
+.admin-message dl{display:flex; flex-wrap:wrap; gap:8px 28px; margin:14px 0;}
+.admin-message dt{font-size:13px; color:var(--muted);}
+.admin-message dd{margin:0; overflow-wrap:anywhere;}
+.admin-message-text{white-space:pre-wrap; overflow-wrap:anywhere; margin:0;}
+@media(max-width:900px){
+  .admin-filters{grid-template-columns:1fr 1fr;}
+  .admin-filters .field:first-child,.admin-filters .btn{grid-column:1/-1;}
+  .admin-dishes > li{grid-template-columns:64px minmax(0,1fr) auto; gap:12px;}
+  .admin-dish-status{grid-column:3; grid-row:1;}
+  .admin-dish-portion{grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px;}
+  .admin-dish-portion span{min-width:52px;}
+  .admin-dish-edit{grid-column:1/-1;}
+  .admin-dish-edit .btn{width:100%;}
+  .admin-dish-edit:empty{display:none;}
+}
+@media(max-width:480px){.admin-portion{padding:18px;} .admin-save .btn{flex:1;}}
+[dir="rtl"] .admin-dish-name h2,[dir="rtl"] .admin-dish-head h1{text-align:right;}
+.admin-save .btn{min-height:52px;}
+@media(max-width:480px){.admin-filters{grid-template-columns:minmax(0,1fr);}}

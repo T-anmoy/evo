@@ -1,5 +1,6 @@
 const { calculateSubscription, subscriptionMonths, monthDates, firstBookableMonth, todayInKuwait, defaultMeals,
   canChangeMeal, nextServiceStart, subscriptionStart, addDays, SubscriptionError } = require('../lib/subscription');
+const { attachNutrition } = require('./nutrition');
 module.exports = function subscriptionStore(sql) {
   const schools = require('./schools')(sql);
   const menuFor = name => schools.getSchoolMenuItems(schools.getSchoolByName(name)?.id || -1).filter(item => item.category === 'main');
@@ -31,8 +32,11 @@ module.exports = function subscriptionStore(sql) {
     return { ...calculateSubscription({ count, firstMonth, dailyRate: schools.getSchoolDailyRate(student.school), calendar, bookedMonths, serviceStart }), school: student.school, eligibilityStart };
   }
   function getSubscriptionMeals(id) {
-    return sql.prepare(`SELECT sm.*, mi.name, mi.calories, mi.nutrition_known FROM subscription_meals sm JOIN menu_items mi ON mi.id=sm.menu_item_id
+    const rows = sql.prepare(`SELECT sm.*, mi.name, mi.calories, mi.nutrition_known, mi.source_key FROM subscription_meals sm JOIN menu_items mi ON mi.id=sm.menu_item_id
       WHERE sm.subscription_id=? ORDER BY date`).all(id);
+    // The same values every menu shows, not the unused columns on menu_items.
+    const items = attachNutrition(sql, [...new Set(rows.map(r => r.menu_item_id))].map(id => ({ id })));
+    return rows.map(row => ({ ...row, nutrition: items.find(item => item.id === row.menu_item_id).nutrition }));
   }
   function writeSubscription({ studentId, parentId, token, quote, meals, acceptedAt, paidAt = new Date().toISOString() }) {
     const id = Number(sql.prepare(`INSERT INTO subscriptions(parent_id,student_id,first_month,months_count,daily_rate_kwd,total_kwd,draft_token,created_at)

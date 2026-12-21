@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head><%- include('partials/head', { title: t('admin.menuTitle') + ' — Evo Meals' }) %></head>
+<body>
+<%- include('partials/evo-admin-nav', { active: 'menu' }) %>
+<main class="page evo-admin" id="main-content">
+  <div class="page-head"><h1><%= t('admin.menuTitle') %></h1><p><%= t('admin.menuIntro') %></p></div>
+  <% if (importError) { %><div class="alert alert-error" role="alert"><%= importError %> <%= t('admin.importNothingSaved') %></div><% } %>
+  <% if (typeof imported !== 'undefined' && imported !== null) { %><div class="alert alert-success" role="status"><%- include('partials/success-icon') %><span><%= t('admin.imported', { count: imported }) %></span></div><% } %>
+
+  <form method="GET" action="/admin/menu" class="card admin-filters" role="search">
+    <div class="field"><label for="admin-q"><%= t('schoolMenu.search') %></label><input type="search" id="admin-q" name="q" value="<%= q %>" placeholder="<%= t('schoolMenu.searchPlaceholder') %>"></div>
+    <div class="field"><label for="admin-category"><%= t('admin.category') %></label><select id="admin-category" name="category"><option value=""><%= t('admin.allCategories') %></option><% categories.forEach(c => { %><option value="<%= c %>" <%= c === category ? 'selected' : '' %>><%= t('schoolMenu.categories.' + c) %></option><% }) %></select></div>
+    <div class="field"><label for="admin-status"><%= t('admin.status') %></label><select id="admin-status" name="status"><option value=""><%= t('admin.allStatuses') %></option><% ['estimated','confirmed'].forEach(s => { %><option value="<%= s %>" <%= s === state ? 'selected' : '' %>><%= t('schoolMenu.' + s) %></option><% }) %></select></div>
+    <button class="btn btn-primary" type="submit"><%= t('admin.filter') %></button>
+  </form>
+
+  <p class="admin-count" role="status"><%= t('admin.count', { shown: items.length, total }) %><% if (q || category || state) { %> <a href="/admin/menu"><%= t('admin.clearFilters') %></a><% } %></p>
+  <% if (!items.length) { %><p class="card"><%= t('admin.noDishes') %></p><% } else { %>
+  <ul class="admin-dishes">
+    <% items.forEach(m => { %><li>
+      <span class="admin-dish-thumb"><%- include('partials/dish-image', { m, thumb: true, decorative: true }) %></span>
+      <div class="admin-dish-name"><h2 lang="en" dir="auto"><%= m.name %></h2><span><%= t('schoolMenu.categories.' + m.category) %></span></div>
+      <% ['Junior','Senior'].forEach(audience => { const p = m.nutrition.find(row => row.audience === audience); %>
+        <div class="admin-dish-portion"><span><%= t('schoolMenu.audiences.' + audience) %></span>
+          <% if (p && editable(m)) { %><strong><bdi><%= p.calories %></bdi> <%= t('menu.kcal') %></strong><small><bdi><%= p.serving_g %> g</bdi> · <%= t('menu.protein') %> <bdi><%= p.protein %></bdi> · <%= t('menu.carbs') %> <bdi><%= p.carbs %></bdi> · <%= t('menu.fat') %> <bdi><%= p.fat %></bdi></small><% } else { %><strong aria-label="<%= t('admin.notOffered') %>">—</strong><% } %>
+        </div>
+      <% }) %>
+      <div class="admin-dish-status"><% if (editable(m)) { %><span class="nutrition-tag nutrition-tag--<%= isConfirmed(m) ? 'confirmed' : 'estimated' %>"><%= t(isConfirmed(m) ? 'schoolMenu.confirmed' : 'schoolMenu.estimated') %></span><% } %></div>
+      <div class="admin-dish-edit"><% if (editable(m)) { %><a class="btn btn-outline btn-sm" href="/admin/menu/<%= m.id %>"><%= t('admin.edit') %><span class="sr-only"> <%= m.name %></span></a><% } %></div>
+    </li><% }) %>
+  </ul>
+  <% } %>
+
+  <section class="card admin-backup" aria-labelledby="backup-title">
+    <h2 id="backup-title" class="dash-section-title"><%= t('admin.backupTitle') %></h2>
+    <p><%= t('admin.backupIntro', { count: editCount }) %></p>
+    <a class="btn btn-outline" href="/admin/menu/export" download><%= t('admin.export') %></a>
+    <details<%- importError ? ' open' : '' %>>
+      <summary><%= t('admin.import') %></summary>
+      <form method="POST" action="/admin/menu/import">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <p class="hint"><%= t('admin.importHint') %></p>
+        <div class="field" data-import-file hidden><label for="import-file"><%= t('admin.importFile') %></label><input type="file" id="import-file" accept="application/json,.json"></div>
+        <div class="field"><label for="import-data"><%= t('admin.importText') %></label><textarea id="import-data" name="data" rows="6" dir="ltr" spellcheck="false" required><%= importText %></textarea></div>
+        <button class="btn btn-primary" type="submit"><%= t('admin.importButton') %></button>
+      </form>
+    </details>
+  </section>
+</main>
+<script src="/js/admin.js?v=<%= assetVersion('js/admin.js') %>" defer></script>
+</body></html>

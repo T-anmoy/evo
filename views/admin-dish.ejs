@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head><%- include('partials/head', { title: item.name + ' — ' + t('admin.menuTitle') + ' — Evo Meals' }) %></head>
+<body>
+<%- include('partials/evo-admin-nav', { active: 'menu' }) %>
+<main class="page evo-admin" id="main-content">
+  <p><a class="admin-back" href="/admin/menu"><%= t('admin.back') %></a></p>
+  <div class="page-head admin-dish-head">
+    <span class="admin-dish-thumb"><%- include('partials/dish-image', { m: item, thumb: true, eager: true, decorative: true }) %></span>
+    <div><h1 lang="en" dir="auto"><%= item.name %></h1><p><%= t('schoolMenu.categories.' + item.category) %></p></div>
+  </div>
+  <% if (Object.keys(errors).length) { %><div class="alert alert-error" role="alert"><%= t('admin.fixErrors') %></div><% } %>
+  <% if (saved) { %><div class="alert alert-success" role="status"><%- include('partials/success-icon') %><span><%= t('admin.done.' + saved) %></span></div><% } %>
+
+  <form method="POST" action="/admin/menu/<%= item.id %>" id="dish-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="admin-portions">
+      <% portions.forEach(({ audience, current }) => {
+           const value = typed ? (typed[audience] || {}) : (current || {});
+           const errs = errors[audience] || {};
+           const confirmed = typed ? value.confirmed === '1' : Boolean(current && !current.estimated); %>
+      <fieldset class="card admin-portion">
+        <legend><%= t('schoolMenu.audiences.' + audience) %></legend>
+        <div class="admin-fields">
+        <% fields.forEach(field => { const id = audience + '-' + field, err = errs[field]; %>
+          <div class="field <%= err ? 'invalid' : '' %>">
+            <label for="<%= id %>"><%= t('admin.fields.' + field) %></label>
+            <input id="<%= id %>" name="portions[<%= audience %>][<%= field %>]" value="<%= value[field] ?? '' %>" type="text" inputmode="decimal" autocomplete="off" dir="ltr" required aria-invalid="<%= err ? 'true' : 'false' %>"<%- err ? ` aria-describedby="${id}-error"` : '' %>>
+            <% if (err) { %><div class="field-error" id="<%= id %>-error"><span><%= t('admin.errors.' + err.key, { limit: err.limit }) %></span></div><% } %>
+          </div>
+        <% }) %>
+        </div>
+        <label class="admin-confirm"><input type="checkbox" name="portions[<%= audience %>][confirmed]" value="1" <%= confirmed ? 'checked' : '' %>> <span><%= t('admin.confirmed') %></span></label>
+        <p class="hint"><% if (current && current.source === 'edit') { %><%= t('admin.changedBy', { email: current.updated_by }) %> <bdi><%= fmtDate(current.updated_at) %>, <%= fmtKuwaitTime(current.updated_at) %></bdi><% } else { %><%= t('admin.original') %><% } %></p>
+        <% if (current && current.source === 'edit') { %><button class="btn btn-outline btn-sm" type="submit" form="reset-<%= audience %>"><%= t('admin.reset') %><span class="sr-only"> — <%= t('schoolMenu.audiences.' + audience) %></span></button><% } %>
+      </fieldset>
+      <% }) %>
+    </div>
+    <div class="action-row admin-save"><button class="btn btn-primary" type="submit"><%= t('admin.save') %></button><a class="btn btn-outline" href="/admin/menu"><%= t('admin.cancel') %></a></div>
+  </form>
+  <% portions.forEach(({ audience }) => { %><form method="POST" action="/admin/menu/<%= item.id %>/reset" id="reset-<%= audience %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="audience" value="<%= audience %>"></form><% }) %>
+
+  <% if (history.length) { const line = v => v ? `${v.calories} ${t('menu.kcal')} · ${v.serving_g} g · ${t('menu.protein')} ${v.protein} · ${t('menu.carbs')} ${v.carbs} · ${t('menu.fat')} ${v.fat}${v.confirmed ? ' · ' + t('schoolMenu.confirmed') : ''}` : '—'; %>
+  <section class="card admin-history" aria-labelledby="history-title"><h2 id="history-title" class="dash-section-title"><%= t('admin.historyTitle') %></h2>
+    <ol><% history.forEach(h => { %><li>
+      <p><strong><%= t('admin.actions.' + h.action) %> · <%= t('schoolMenu.audiences.' + h.audience) %></strong> <span><bdi><%= h.changed_by %></bdi> · <bdi><%= fmtDate(h.changed_at) %>, <%= fmtKuwaitTime(h.changed_at) %></bdi></span></p>
+      <p><span><%= t('admin.before') %></span> <%= line(h.old_value) %></p><p><span><%= t('admin.after') %></span> <%= line(h.new_value) %></p>
+    </li><% }) %></ol>
+  </section>
+  <% } %>
+</main>
+</body></html>

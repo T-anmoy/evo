@@ -45,6 +45,15 @@ const logger = pino({
   }
 });
 
+const evoAdminLog = {
+  missing: 'Evo Meals admin not created: set EVO_ADMIN_EMAIL and EVO_ADMIN_PASSWORD.',
+  'invalid-email': 'Evo Meals admin not created: EVO_ADMIN_EMAIL is not a valid email address.',
+  'weak-password': 'Evo Meals admin not created: EVO_ADMIN_PASSWORD needs 8+ characters with a letter, a number and a symbol.',
+  created: 'Evo Meals admin account created.', updated: 'Evo Meals admin password updated.', unchanged: 'Evo Meals admin account ready.'
+};
+const evoAdminResult = db.ensureEvoAdmin();
+logger[['missing', 'invalid-email', 'weak-password'].includes(evoAdminResult) ? 'warn' : 'info'](evoAdminLog[evoAdminResult]);
+
 const app = express();
 app.locals.getSchools = db.getSchools;
 app.locals.isActiveSchool = name => Boolean(db.getSchoolByName(name));
@@ -90,6 +99,8 @@ app.use(helmet({
 app.use(compression()); // gzip text responses — real weight on a throttled mobile connection
 app.get('/vendor/gsap.min.js', (req,res) => res.sendFile(require.resolve('gsap/dist/gsap.min.js')));
 app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/health' } }));
+// A full nutrition backup is larger than an ordinary form.
+app.use('/admin/menu/import', express.urlencoded({ extended: false, limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public'), {
   // Static assets are unversioned file paths, so we can't send far-future
@@ -142,7 +153,7 @@ app.use(session({
 const AR_PREFIX = '/ar';
 const SESSION_LOCALE_PATH_PREFIXES = [
   '/dashboard', '/students', '/booking', '/menu', '/history', '/profile',
-  '/staff', '/notifications', '/school-admin', '/subscriptions'
+  '/staff', '/notifications', '/school-admin', '/subscriptions', '/admin'
 ];
 // Pages with a real, translated /ar/... counterpart — used both by the
 // locale middleware below (to decide whether a canonical/hreflang alt-locale
@@ -317,6 +328,7 @@ app.locals.splitNotif = (message) => {
 };
 app.locals.fmtKWD = (n) => `KWD ${Number(n).toFixed(3)}`;
 app.locals.fmtDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+app.locals.fmtKuwaitTime = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuwait' });
 app.locals.fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 // Compact day/month for dense axes. Deliberately the same en-GB numerals
 // as fmtDate: a Civil ID, a KWD amount and a date all stay in one
@@ -404,6 +416,21 @@ app.locals.dishImageSlug = (item) => {
   if (!item) return null;
   if (typeof item === 'string') return DISH_IMAGE_SLUGS_BY_NAME[item] || null;
   return DISH_IMAGE_SLUGS_BY_ID[item.id] || DISH_IMAGE_SLUGS_BY_NAME[item.name] || null;
+};
+
+// "Junior 365 / Senior 480 kcal", from the same portions every menu shows.
+app.locals.kcalLabel = (item, t) => {
+  const portions = (item.nutrition || []).filter(p => p.serving_g > 0);
+  if (!portions.length) return item.source_key || item.nutrition_known === 0 ? '' : `${item.calories} ${t('common.kcal')}`;
+  return portions.map(p => `${t('schoolMenu.audiences.' + p.audience)} ${p.calories}`).join(' / ') + ' ' + t('common.kcal')
+    + (portions.some(p => p.estimated) ? ` (${t('schoolMenu.estimated')})` : '');
+};
+
+// The small copy of a dish photo, if one was generated (scripts/optimize-menu-images.py).
+const THUMBS = new Set(fs.readdirSync(path.join(__dirname, 'public/images/menu/thumbs')));
+app.locals.dishThumb = item => {
+  const name = item.source_image && path.basename(item.source_image);
+  return name && THUMBS.has(name) ? '/images/menu/thumbs/' + name : null;
 };
 
 function requireAuth(req, res, next) {
@@ -626,6 +653,7 @@ Disallow: /profile
 Disallow: /staff
 Disallow: /menu
 Disallow: /school-admin/
+Disallow: /admin/
 Disallow: /notifications
 Disallow: /locale/
 
@@ -640,7 +668,15 @@ app.get(['/login', '/ar/login'], (req, res) => {
 app.post(['/login', '/ar/login'], loginLimiter, (req, res) => {
   const { civilId, password } = req.body;
   if (isValidEmail(civilId)) {
-    const admin = db.findSchoolAdminByEmail(civilId.trim().toLowerCase());
+    const email = civilId.trim().toLowerCase();
+    const evoAdmin = db.findEvoAdminByEmail(email);
+    if (evoAdmin && bcrypt.compareSync(typeof password === 'string' ? password : '', evoAdmin.password_hash)) {
+      return startAuthenticatedSession(req, res, session => {
+        session.evoAdminId = evoAdmin.id;
+        session.locale = req.path.startsWith('/ar') ? 'ar' : 'en';
+      }, '/admin/menu');
+    }
+    const admin = db.findSchoolAdminByEmail(email);
     if (!admin || !bcrypt.compareSync(password || '', admin.passwordHash)) {
       return res.render('login', { error: res.locals.t('login.errInvalid'), errors: {}, parentId: null });
     }
@@ -896,6 +932,7 @@ app.get('/menu', requireAuth, (req, res) => {
 });
 
 require('./lib/subscription-routes')(app, db, requireAuth);
+require('./lib/evo-admin-routes')(app, db);
 
 app.get('/history', requireAuth, (req, res) => {
   res.render('history', { subscriptions: db.getSubscriptions(req.session.parentId), parentId:req.session.parentId });

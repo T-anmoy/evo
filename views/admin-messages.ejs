@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head><%- include('partials/head', { title: t('admin.messagesTitle') + ' — Evo Meals' }) %></head>
+<body>
+<%- include('partials/evo-admin-nav', { active: 'messages' }) %>
+<main class="page evo-admin" id="main-content">
+  <div class="page-head"><h1><%= t('admin.messagesTitle') %></h1><p><%= t('admin.messagesIntro') %></p></div>
+  <nav class="admin-types" aria-label="<%= t('admin.typeLabel') %>">
+    <% ['', ...types].forEach(value => { %><a href="/admin/messages<%= value ? '?type=' + value : '' %>"<%- value === type ? ' aria-current="page"' : '' %>><%= t('admin.types.' + (value || 'all')) %></a><% }) %>
+  </nav>
+  <% if (!rows.length) { %><p class="card"><%= t('admin.noMessages') %></p><% } %>
+  <% rows.forEach(r => { %><article class="card admin-message">
+    <header><h2><bdi><%= r.contact_name %></bdi></h2><span class="nutrition-tag nutrition-tag--type"><%= t('admin.types.' + (types.includes(r.type) ? r.type : 'other')) %></span><time datetime="<%= r.created_at %>"><bdi><%= fmtDate(r.created_at) %>, <%= fmtKuwaitTime(r.created_at) %></bdi></time></header>
+    <dl>
+      <% for (const [key, value] of [['organization', r.organization_name], ['role', r.contact_role], ['email', r.email], ['phone', r.phone], ['size', r.scale_info], ['arrangement', r.current_arrangement]]) { if (!value) continue; %>
+        <div><dt><%= t('admin.message.' + key) %></dt><dd><bdi><%= value %></bdi></dd></div>
+      <% } %>
+    </dl>
+    <p class="admin-message-text" dir="auto"><%= r.message %></p>
+  </article><% }) %>
+  <% if (pages > 1) { const href = n => '/admin/messages?' + (type ? 'type=' + type + '&' : '') + 'page=' + n; %><nav class="action-row" aria-label="<%= t('admin.pagesLabel') %>">
+    <% if (page > 1) { %><a class="btn btn-outline" href="<%= href(page - 1) %>"><%= t('admin.newer') %></a><% } %>
+    <% if (page < pages) { %><a class="btn btn-outline" href="<%= href(page + 1) %>"><%= t('admin.older') %></a><% } %>
+  </nav><% } %>
+</main>
+</body></html>

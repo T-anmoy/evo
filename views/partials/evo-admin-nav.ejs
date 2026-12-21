@@ -1,0 +1,22 @@
+<a href="#main-content" class="skip-link"><%= t('a11y.skipToContent') %></a>
+<header class="app-header admin-header">
+  <div class="wrap app-nav">
+    <a href="/admin/menu" class="app-logo"><%- include('brand-logo', { variant: 'on-dark' }) %></a>
+    <div class="app-user">
+      <div class="lang-switch" role="group" aria-label="<%= t('nav.langSwitchLabel') %>">
+        <a href="/locale/en?returnTo=<%= encodeURIComponent(currentPath) %>" lang="en" hreflang="en" aria-current="<%= locale === 'en' ? 'true' : 'false' %>" class="<%= locale === 'en' ? 'is-current' : '' %>">EN</a>
+        <span class="lang-switch-divider" aria-hidden="true">|</span>
+        <a href="/locale/ar?returnTo=<%= encodeURIComponent(currentPath) %>" lang="ar" hreflang="ar" aria-current="<%= locale === 'ar' ? 'true' : 'false' %>" class="<%= locale === 'ar' ? 'is-current' : '' %>">AR</a>
+      </div>
+      <form method="POST" action="/logout" class="logout-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-sm btn-logout"><%= t('adminNav.logout') %></button>
+      </form>
+    </div>
+  </div>
+</header>
+<nav class="evo-admin-tabs" aria-label="<%= t('admin.tabsLabel') %>"><div class="wrap">
+  <% for (const [key, href] of [['menu', '/admin/menu'], ['messages', '/admin/messages']]) { %>
+    <a href="<%= href %>"<%- active === key ? ' aria-current="page"' : '' %>><%= t('admin.tabs.' + key) %></a>
+  <% } %>
+</div></nav>
