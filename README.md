@@ -44,7 +44,7 @@ Every one of these was a real finding from the audit of the live site and app:
 |---|---|
 | Booking always showed KWD 0.00 — no menu periods configured | `/booking` computes a real total from an actual selected plan every time — try it, it always works |
 | Civil ID numbers shown in plain text | Masked everywhere (`lib/mask.js` → `maskCivilId`), only last 4 digits shown |
-| No cancellation/refund policy or mechanism | `/history` — cancel any upcoming booking; refund is simulated back to the original payment method |
+| No cancellation/refund policy or mechanism | `/history` shows every booking and its invoice; no money is taken yet, so there is nothing to refund |
 | Blank pages with no "empty state" messaging | Every list view has a real empty-state message |
 | Menu tabs existed but were never populated | `/menu` — real dish names, real nutrition data, allergen badges |
 | No meal-collection status visible to parents | Dashboard shows "Collected at 12:14 PM" the moment a meal is picked up |
@@ -94,14 +94,29 @@ against real school days) lives in the `plans` table, seeded from
 code deploy. See `migrations/004_school_calendar_remove_wallet.sql` for the
 billing model change from a flat monthly fee to real-school-day pricing,
 which also removed the earlier wallet/top-up system in favor of a direct
-simulated charge per booking.
+recorded total per booking.
 
 ## Payment gateway
 
-`/booking` simulates a KNET charge at confirmation time — real KNET/Bookey
-integration is gated on sandbox credentials (see `KNET_MERCHANT_ID` /
-`KNET_API_KEY` in `.env.example`). No live payment is processed anywhere in
-this demo.
+KNET is not connected. While `PAYMENTS_LIVE` is anything other than `true`, the
+payment step, confirmation and invoice all state that no money has been taken.
+Turning it on needs a real KNET/Bookey integration first (`KNET_MERCHANT_ID`,
+`KNET_API_KEY`), including a migration that allows a paid status.
+
+## Evo Meals admin
+
+Set `EVO_ADMIN_EMAIL` and `EVO_ADMIN_PASSWORD`, restart, then sign in at `/login`
+with that email. `/admin/menu` edits portion size and nutrition for every dish and
+`/admin/messages` lists messages sent through the website. If either variable is
+empty, no account is created. School admins and parents cannot open these pages.
+
+Edited values are stored in the database, so the database file must be on storage
+that survives a deploy. Use Export on `/admin/menu` to keep a copy.
+
+## Languages
+
+The list of languages is `LANGUAGES` in `lib/i18n.js`. See
+`docs/evo-implementation/DEC-2026-REPORT.md` for what adding one takes.
 
 ## Security
 

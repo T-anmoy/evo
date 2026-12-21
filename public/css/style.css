@@ -2257,7 +2257,7 @@ th{text-align:start;}
 @media(max-width:600px){.school-menu-filters{flex-direction:column;align-items:stretch;}.school-category-tabs{gap:8px;}.school-category-tab{padding:10px 12px;}}
 @media(prefers-reduced-motion:reduce){.school-dish-grid .food-card{transition:none;}}
 
-.selected-meals{margin-block:20px;}.selected-meals summary{font-weight:700;cursor:pointer;}.selected-meals ul{list-style:none;padding:0;margin-top:16px;}.selected-meals li{display:flex;gap:16px;justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line);}.selected-meals time{flex:0 0 210px;}.selected-meals li span{flex:1;}@media(max-width:600px){.selected-meals li{flex-wrap:wrap;gap:6px;}.selected-meals time{flex-basis:100%;}}
+.selected-meals{margin-block:20px;}.selected-meals summary{font-weight:700;}.selected-meals ul{list-style:none;padding:0;margin-top:16px;}.selected-meals li{display:flex;gap:16px;justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line);}.selected-meals time{flex:0 0 210px;}.selected-meals li span{flex:1;}@media(max-width:600px){.selected-meals li{flex-wrap:wrap;gap:6px;}.selected-meals time{flex-basis:100%;}}
 
 /* Portion estimates stay readable without competing with dish names. */
 .nutrition-estimate-note{font-size:14px;line-height:1.55;color:var(--muted);margin:20px 0 0;}
@@ -2383,4 +2383,4 @@ th{text-align:start;}
 .site-links-mobile a.btn-school-yellow,.app-links-mobile a.btn-primary{color:var(--ink);}
 .site-links-mobile a.btn-outline-light{color:var(--white);}
 @media(max-width:900px){.admin-header .app-user > span{display:none;}}
-.student-notes summary{display:flex; align-items:center; min-height:44px; cursor:pointer;}
+.selected-meals summary,.student-notes summary{display:flex; align-items:center; min-height:44px; cursor:pointer;}
