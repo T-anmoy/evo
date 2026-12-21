@@ -147,7 +147,7 @@
     "address": "Farwaniya, Kuwait",
     "instagram": "Instagram",
     "copyright": "© {year} Evo Meals · Kuwait",
-    "disclaimer": "Evo Meals connects parents with an independent corporate meal provider — it does not prepare meals itself.",
+    "disclaimer": "Evo Meals connects parents with an independent catering partner — it does not prepare meals itself.",
     "taglineWithoutCollection": "School meals in Kuwait: food information and parent bookings in one place.",
     "corporateHeading": "Corporate Meals",
     "corporate": "Corporate Meals"
@@ -445,7 +445,7 @@
       "opt1000plus": "1,000+",
       "labelCurrentArrangement": "Current meal arrangement",
       "optNoFormal": "No formal program",
-      "optInformal": "Informal arrangement with a corporate meal provider",
+      "optInformal": "Informal arrangement with a catering partner",
       "optExisting": "Existing digital system",
       "optOther": "Other",
       "labelMessage": "Tell us more",
@@ -674,7 +674,7 @@
       "eyebrow": "Our story",
       "heading": "Our story",
       "paragraph1": "Evo Meals wasn't built in a boardroom. It was shaped by real feedback from parents and schools, refined until it delivered on two things: meals students actually enjoy, and parents' peace of mind over what their child eats.",
-      "paragraph2": "What began as a way to give a parent visibility into what their child eats at school has grown into something bigger — a single, real-time system connecting an entire school community: parents, students, schools, and corporate meal providers."
+      "paragraph2": "What began as a way to give a parent visibility into what their child eats at school has grown into something bigger — a single, real-time system connecting an entire school community: parents, students, schools, and catering partners."
     }
   },
   "contact": {
@@ -909,7 +909,7 @@
   "food": {
     "confidenceTitle": "Food confidence",
     "programmeStatement": "Our meals are free from any kind of Nuts, Shellfish, Sesame & Soy.",
-    "programmeSource": "For additional allergies review ingredients for each meal updated by the meal provider.",
+    "programmeSource": "For additional allergies review ingredients for each meal updated by the catering partner.",
     "nut": "Nuts",
     "shellfish": "Shellfish",
     "sesame": "Sesame",

@@ -84,7 +84,7 @@
               <label for="schoolArrangement"><%= t('schools.partnerForm.labelCurrentArrangement') %></label>
               <select id="schoolArrangement" name="currentArrangement">
                 <option value="No formal program" <%= fd.currentArrangement === 'No formal program' ? 'selected' : '' %>><%= t('schools.partnerForm.optNoFormal') %></option>
-                <option value="Informal arrangement with a corporate meal provider" <%= fd.currentArrangement === 'Informal arrangement with a corporate meal provider' ? 'selected' : '' %>><%= t('schools.partnerForm.optInformal') %></option>
+                <option value="Informal arrangement with a catering partner" <%= fd.currentArrangement === 'Informal arrangement with a catering partner' ? 'selected' : '' %>><%= t('schools.partnerForm.optInformal') %></option>
                 <option value="Existing digital system" <%= fd.currentArrangement === 'Existing digital system' ? 'selected' : '' %>><%= t('schools.partnerForm.optExisting') %></option>
                 <option value="Other" <%= fd.currentArrangement === 'Other' ? 'selected' : '' %>><%= t('schools.partnerForm.optOther') %></option>
               </select>

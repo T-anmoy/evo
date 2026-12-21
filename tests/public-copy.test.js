@@ -103,3 +103,8 @@ test('the homepage marquee lists every dish once, except No Drink, with thumbnai
     }
   }
 });
+test('the company preparing the food is called the catering partner on every page',async()=>{
+ const visitor=client();
+ for(const route of ['/','/about','/schools','/terms','/privacy']){const page=(await visitor(route)).body;assert.match(page,/catering partner/i,route);assert.doesNotMatch(page,/meal provider/i,route);}
+ for(const route of ['/ar','/ar/about','/ar/schools']){const page=(await visitor(route)).body;assert.match(page,/شريك تموين|شركاء التموين/,route);assert.doesNotMatch(page,/لتوفير الوجبات —|شركات توفير الوجبات|مزوّد الوجبات/,route);}
+});
