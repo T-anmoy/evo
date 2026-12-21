@@ -67,7 +67,6 @@ The header menus, page addresses, hreflang tags and sitemap need no edits. The p
 - KNET payment and card readers are not connected.
 - Only Chrome was used. Safari, Firefox and real phones were not tested.
 - Sessions are kept in memory, as before, so a restart signs everyone out.
-- Booking always starts from the current bookable month. A child already booked for that month cannot book the next one yet. This is an existing booking rule and was left alone.
 
 ## Arabic strings: needs native review
 

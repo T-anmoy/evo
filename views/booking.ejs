@@ -18,18 +18,22 @@
     </div>
   <% } else if (step === 'new') { %>
     <p class="alert alert-info"><%= t('subscription.leadBanner') %></p>
+    <% if (!startMonths.length) { %><a class="btn btn-outline" href="/booking"><%= t('subscription.startAgain') %></a><% } else { %>
     <div class="card"><form method="POST" action="/booking/review">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="student" value="<%= student.id %>">
       <div class="field"><label for="booking-date"><%= t('subscription.bookingDate') %></label><input id="booking-date" value="<%= today %>" readonly></div>
       <div class="field"><label for="booking-student"><%= t('booking.labelStudent') %></label><input id="booking-student" value="<%= student.name %>" readonly></div>
       <div class="field"><label for="booking-class"><%= t('students.labelClass') %></label><input id="booking-class" value="<%= student.class %>" readonly></div>
+      <div class="field"><label for="start-month"><%= t('subscription.startMonth') %></label>
+        <select name="start" id="start-month" required><% startMonths.forEach(month=>{ %><option value="<%= month %>" data-index="<%= preview.indexOf(month) %>" <%= month===start ? 'selected' : '' %>><%= fmtMonth(month,locale) %></option><% }) %></select>
+      </div>
       <div class="field"><label for="months-count"><%= t('subscription.numberMonths') %></label>
         <select name="months" id="months-count" required><% for(let n=1;n<=maxMonths;n++){ %><option value="<%= n %>" <%= count===n ? 'selected' : '' %>><%= n %></option><% } %></select>
       </div>
-      <p><%= t('subscription.monthPreview') %></p><ul class="month-preview"><% preview.forEach((month,i)=>{ %><li data-month-index="<%= i %>" <%= i>=count ? 'hidden' : '' %>><%= fmtMonth(month,locale) %></li><% }) %></ul>
+      <p><%= t('subscription.monthPreview') %></p><ul class="month-preview"><% const startIndex=preview.indexOf(start); preview.forEach((month,i)=>{ %><li data-month-index="<%= i %>" <%= i<startIndex || i>=startIndex+count ? 'hidden' : '' %>><%= fmtMonth(month,locale) %></li><% }) %></ul>
       <div class="action-row"><button class="btn btn-outline" type="submit" formmethod="GET" formaction="/booking/new"><%= t('subscription.preview') %></button><button class="btn btn-primary" type="submit"><%= t('subscription.next') %></button></div>
     </form></div>
-    <script src="/js/subscription.js" defer></script>
+    <script src="/js/subscription.js" defer></script><% } %>
   <% } else if (step === 'review') { %>
     <p><%= student.name %> · <%= student.school %></p>
     <%- include('partials/subscription-review', { months: draft.months, totalKWD: draft.totalKWD }) %>

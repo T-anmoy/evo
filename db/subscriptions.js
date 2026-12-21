@@ -31,6 +31,24 @@ module.exports = function subscriptionStore(sql) {
     const bookedMonths = sql.prepare('SELECT month FROM subscription_months WHERE student_id=?').all(studentId).map(r => r.month);
     return { ...calculateSubscription({ count, firstMonth, dailyRate: schools.getSchoolDailyRate(student.school), calendar, bookedMonths, serviceStart }), school: student.school, eligibilityStart };
   }
+  // Months this child can start from: not booked, with a complete calendar and at least one meal day left.
+  function getStartMonths(studentId, parentId, now = new Date()) {
+    const student = sql.prepare('SELECT school FROM students WHERE id=? AND parent_id=?').get(studentId, parentId);
+    if (!student) fail('invalidStudent');
+    const serviceStart = subscriptionStart(now);
+    const calendar = new Map(sql.prepare('SELECT date,is_school_day FROM school_calendar_days WHERE school=? AND date>=?')
+      .all(student.school, serviceStart).map(r => [r.date, r.is_school_day]));
+    const booked = new Set(sql.prepare('SELECT month FROM subscription_months WHERE student_id=?').all(studentId).map(r => r.month));
+    const lastMonth = [...calendar.keys()].sort().at(-1)?.slice(0, 7) || '';
+    const months = [];
+    for (let month = firstBookableMonth(now); month <= lastMonth; month = subscriptionMonths(2, month)[1]) {
+      if (booked.has(month)) continue;
+      const days = monthDates(month).filter(d => d >= serviceStart).map(d => calendar.get(d));
+      if (days.some(d => ![0, 1].includes(d))) break; // Never skip over a month the calendar does not cover yet.
+      if (days.includes(1)) months.push(month);
+    }
+    return months;
+  }
   function getSubscriptionMeals(id) {
     const rows = sql.prepare(`SELECT sm.*, mi.name, mi.calories, mi.nutrition_known, mi.source_key FROM subscription_meals sm JOIN menu_items mi ON mi.id=sm.menu_item_id
       WHERE sm.subscription_id=? ORDER BY date`).all(id);
@@ -60,7 +78,8 @@ module.exports = function subscriptionStore(sql) {
       if (consumed) return consumed;
       if (!draft.termsAccepted || !draft.acceptedAt || draft.stage !== 'knet') fail('stepOrder');
       if (draft.eligibilityStart !== nextServiceStart(now)) fail('expired');
-      const quote = quoteSubscription(draft.studentId, parentId, draft.monthsCount, firstBookableMonth(now), subscriptionStart(now), nextServiceStart(now));
+      if (draft.firstMonth < firstBookableMonth(now)) fail('expired');
+      const quote = quoteSubscription(draft.studentId, parentId, draft.monthsCount, draft.firstMonth, subscriptionStart(now), nextServiceStart(now));
       // Compare all dated rows as well as money: calendar changes need fresh review even if totals match.
       if (quote.school !== draft.school || quote.totalKWD !== draft.totalKWD || JSON.stringify(quote.months) !== JSON.stringify(draft.months)) {
         const error = new SubscriptionError('priceChanged'); error.quote = quote; throw error;
@@ -106,6 +125,6 @@ module.exports = function subscriptionStore(sql) {
       sql.transaction(() => writeSubscription({ parentId: parent.id, studentId: student.id, token: `seed-${student.id}`, quote, meals, acceptedAt: paidAt, paidAt }))();
     }
   }
-  return { getDailyRate, getSubscription, getSubscriptions, findConsumedDraft, quoteSubscription, getSubscriptionMeals,
+  return { getDailyRate, getSubscription, getSubscriptions, findConsumedDraft, quoteSubscription, getStartMonths, getSubscriptionMeals,
     paySubscription, changeSubscriptionMeals, seedDemoSubscriptions };
 };

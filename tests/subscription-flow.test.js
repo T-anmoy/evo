@@ -40,8 +40,46 @@ test('happy path saves daily choices, confirms payment once, and refuses overlap
  assert.equal(db.getSubscriptions(1).length,before+1);
  assert.equal(sql.prepare('SELECT COUNT(*) c FROM payments WHERE subscription_id=?').get(id).c,1);
  assert.equal(sql.prepare('SELECT COUNT(*) c FROM terms_acceptances WHERE subscription_id=?').get(id).c,1);
- assert.equal((await request('/booking/review',{student:String(bookingStudent.id),months:'1'})).status,422);
+ const again=await request('/booking/review',{student:String(bookingStudent.id),months:'1',start:month});assert.equal(again.status,422);assert.match(again.body,/already has a subscription/);
  assert.throws(()=>sql.prepare('INSERT INTO subscription_months(subscription_id,student_id,month,total_days,holiday_days,meal_days,rate_kwd,amount_kwd) VALUES(?,?,?,?,?,?,?,?)').run(id,bookingStudent.id,month,31,12,19,2,38),/UNIQUE/);
+});
+test('a child with a booked month can book a later one, never the same one twice',async()=>{
+ const rules=require('../lib/subscription'),student=newStudent(),id=String(student.id);
+ const [first,second,third]=db.getStartMonths(student.id,1);
+ const pay=async()=>{await request('/booking/review');await request('/booking/meals');await ready();const r=await request('/booking/pay',{token});assert.match(r.location,/confirmation/);return db.getSubscription(Number(r.location.split('/').pop()),1);};
+ assert.equal((await request('/booking/review',{student:id,months:'1',start:first})).status,302);assert.equal((await pay()).first_month,first);
+ // The form now starts from the next month and no longer offers the booked one.
+ const form=await request('/booking/new?student='+id);assert.deepEqual(db.getStartMonths(student.id,1)[0],second);
+ assert.match(form.body,new RegExp('<option value="'+second+'"[^>]*selected'));assert.doesNotMatch(form.body,new RegExp('<option value="'+first+'"'));
+ const twice=await request('/booking/review',{student:id,months:'1',start:first});assert.equal(twice.status,422);assert.match(twice.body,/already has a subscription/);
+ for(const start of ['2020-01','nonsense',''])assert.equal((await request('/booking/review',{student:id,months:'1',start})).status,422);
+ // The parent may skip a month; the total is that month's meal days at the daily rate.
+ assert.equal((await request('/booking/review',{student:id,months:'1',start:third})).status,302);const later=await pay();
+ const days=sql.prepare('SELECT date FROM school_calendar_days WHERE school=? AND date LIKE ? AND is_school_day=1 ORDER BY date').all(student.school,third+'%').map(r=>r.date);
+ assert.deepEqual(db.getSubscriptionMeals(later.id).map(m=>m.date),days);assert.equal(later.months[0].startDate,days[0]);assert.equal(later.total_kwd,days.length*db.getSchoolDailyRate(student.school));
+ // A range may not run into a booked month.
+ assert.equal((await request('/booking/review',{student:id,months:'2',start:second})).status,422);
+ assert.equal((await request('/booking/review',{student:id,months:'1'})).status,302);assert.equal((await pay()).first_month,second);
+ assert.equal(sql.prepare('SELECT COUNT(*) c, COUNT(DISTINCT month) d FROM subscription_months WHERE student_id=?').get(student.id).c,3);
+});
+test('December booked leaves January bookable from its first meal day, and the cutoff still applies',()=>{
+ const rules=require('../lib/subscription'),student=newStudent(),school=student.school;
+ const now='2026-12-22T12:00:00+03:00';
+ const saved=sql.prepare('SELECT * FROM school_calendar_days WHERE school=?').all(school);
+ const put=sql.prepare('INSERT OR REPLACE INTO school_calendar_days(school,date,is_school_day) VALUES(?,?,?)');
+ try{
+  sql.prepare('DELETE FROM school_calendar_days WHERE school=?').run(school);
+  for(const month of ['2026-12','2027-01','2027-02'])for(const date of rules.monthDates(month))put.run(school,date,new Date(date+'T00:00:00Z').getUTCDay()<5?1:0);
+  const book=(firstMonth,token)=>{const quote=db.quoteSubscription(student.id,1,1,firstMonth,rules.subscriptionStart(now),rules.nextServiceStart(now));
+   return db.getSubscription(db.paySubscription(1,{...quote,studentId:student.id,monthsCount:1,firstMonth,token,meals:rules.defaultMeals(quote.months,db.getSchoolMenuItems(3)),termsAccepted:true,acceptedAt:now,stage:'knet'},new Date(now)).id,1);};
+  assert.deepEqual(db.getStartMonths(student.id,1,new Date(now)),['2026-12','2027-01','2027-02']);
+  const december=book('2026-12','dec');assert.equal(december.months[0].startDate,'2026-12-27');assert.equal(december.total_kwd,5*2);
+  assert.deepEqual(db.getStartMonths(student.id,1,new Date(now)),['2027-01','2027-02']);
+  assert.throws(()=>book('2026-12','dec-again'),{code:'overlap'});
+  const january=book('2027-01','jan');assert.equal(january.months[0].startDate,'2027-01-03');assert.equal(january.meal_days,21);assert.equal(january.total_kwd,42);
+  // After Thursday 24 December the last December week is closed.
+  assert.deepEqual(db.getStartMonths(newStudent().id,1,new Date('2026-12-25T00:00:00+03:00')),['2027-01','2027-02']);
+ }finally{sql.prepare('DELETE FROM school_calendar_days WHERE school=?').run(school);saved.forEach(r=>put.run(r.school,r.date,r.is_school_day));}
 });
 test('changed database price returns to review with no payment',async()=>{
  await begin(String(priceStudent.id));await ready();const before=db.getSubscriptions(1).length;
@@ -217,7 +255,7 @@ test('month preview and review both roll an empty first window forward',async()=
  const rows=sql.prepare('SELECT * FROM school_calendar_days WHERE school=? AND date BETWEEN ? AND ?').all(student.school,start,end);
  try {
   sql.prepare('UPDATE school_calendar_days SET is_school_day=0 WHERE school=? AND date BETWEEN ? AND ?').run(student.school,start,end);
-  const quote=db.quoteSubscription(student.id,1,1),next=rules.subscriptionMonths(2,start.slice(0,7))[1];assert.equal(quote.months[0].month,next);assert.equal(quote.months[0].startDate,next+'-01');
+  const quote=db.quoteSubscription(student.id,1,1),next=rules.subscriptionMonths(2,start.slice(0,7))[1];assert.equal(quote.months[0].month,next);assert.equal(quote.months[0].startDate,quote.months[0].mealDates[0]);
   const preview=await request('/booking/new?student='+student.id);
   assert.equal(preview.status,200);assert.ok(preview.body.includes('data-month-index="0"'));
   const firstLabel=preview.body.match(/data-month-index="0"[^>]*>([^<]+)</)[1];
