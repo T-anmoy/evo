@@ -14,4 +14,4 @@ thumbs.mkdir(parents=True, exist_ok=True)
 for source in sorted(live.glob('*.webp')):
     with Image.open(source) as image:
         thumb = ImageOps.fit(image.convert('RGB'), (400, 400), Image.Resampling.LANCZOS)
-        thumb.save(thumbs / source.name, 'WEBP', quality=80, method=6)
+        thumb.save(thumbs / source.name, 'WEBP', quality=70, method=6)

@@ -1,0 +1,31 @@
+<%
+/* Every dish, flowing past in two rows. The markup is one plain swipeable
+   list of links; public/js/dish-marquee.js turns it into the moving version
+   when scripts run and the visitor has not asked for less motion. */
+const flowing = dishes.filter(m => m.name !== 'No Drink');
+const rows = [flowing.filter((m, i) => i % 2 === 0), flowing.filter((m, i) => i % 2 === 1)];
+const menuPath = (locale === 'ar' ? '/ar' : '') + '/parents';
+const categoryAnchor = m => selectedSchool ? `#school-${selectedSchool.id}-panel-${m.category}` : '#school-menu';
+%>
+<div class="dish-marquee" data-dish-marquee>
+  <div class="dish-marquee-rows" role="group" aria-label="<%= t('home.marquee.label') %>">
+    <% rows.forEach(row => { %><div class="dish-row"><div class="dish-track" style="--count:<%= row.length %>">
+      <ul class="dish-group">
+        <% row.forEach(m => { const portion = m.nutrition[0]; %><li><a class="dish-tile" href="<%= menuPath + categoryAnchor(m) %>">
+          <%- include('dish-image', { m, thumb: true, decorative: true }) %>
+          <span class="dish-tile-name" lang="en" dir="auto" title="<%= m.name %>"><%= m.name %></span>
+          <% if (portion) { %><span class="dish-tile-facts"><bdi><%= portion.calories %></bdi> <%= t('menu.kcal') %> · <%= t('home.marquee.protein', { grams: portion.protein }) %></span><% } %>
+        </a></li><% }) %>
+      </ul>
+    </div></div><% }) %>
+  </div>
+  <div class="wrap dish-marquee-foot">
+    <button type="button" class="dish-marquee-toggle" data-marquee-toggle data-pause="<%= t('home.marquee.pause') %>" data-play="<%= t('home.marquee.play') %>" hidden>
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <span><%= t('home.marquee.pause') %></span>
+    </button>
+    <p><%= t('home.marquee.portionNote') %><% if (flowing.some(m => m.nutrition.some(p => p.estimated))) { %> <%= t('home.marquee.estimateNote') %><% } %></p>
+  </div>
+</div>
+<script src="/js/dish-marquee.js?v=<%= assetVersion('js/dish-marquee.js') %>" defer></script>

@@ -1878,7 +1878,6 @@ th{text-align:start;}
 .home-hero-media-wrap{width:100%;max-width:430px;justify-self:center;}
 .home-hero-media{aspect-ratio:1792/2400;overflow:hidden;border-radius:var(--radius-lg);}
 .home-hero-media picture,.home-hero-media img{display:block;width:100%;height:100%;object-fit:contain;}
-.home-food-grid{max-width:920px;margin-inline:auto;}
 .closing-parent{max-width:800px;}.closing-parent h2{margin-top:14px;}.closing-parent p{margin-block:16px 24px;}
 @media(max-width:767px){.home-hero-inner{grid-template-columns:minmax(0,1fr);gap:28px;}.home-hero-media-wrap{max-width:360px;}.home-hero{padding-block:32px;}.home-hero h1{font-size:clamp(30px,6vw,42px);}}
 
@@ -2338,3 +2337,47 @@ th{text-align:start;}
 [dir="rtl"] .admin-dish-name h2,[dir="rtl"] .admin-dish-head h1{text-align:right;}
 .admin-save .btn{min-height:52px;}
 @media(max-width:480px){.admin-filters{grid-template-columns:minmax(0,1fr);}}
+
+/* ---------- homepage dish marquee ----------
+   Base state (no script, or reduced motion): one swipeable row.
+   .is-moving: two rows gliding in opposite directions. Each group carries its
+   gap as end padding, so moving by exactly half the track (one
+   group) lands on an identical picture. */
+.dish-marquee{--tile:200px; --tile-gap:18px; --tile-image:130px; --fade:clamp(20px,6vw,96px); --shift:-1; margin-block:8px 32px;}
+[dir="rtl"] .dish-marquee{--shift:1;}
+.dish-marquee-rows{display:flex; overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-inline:var(--gutter); padding-block:6px 14px; padding-inline-start:var(--gutter);}
+.dish-row,.dish-track{display:contents;}
+.dish-group{display:flex; flex:none; list-style:none; margin:0; padding:0;}
+.dish-group li{display:flex; flex:none; padding-inline-end:var(--tile-gap); scroll-snap-align:start;}
+.dish-tile{display:block; width:var(--tile); overflow:hidden; background:var(--white); border:1px solid var(--line); border-radius:var(--radius); color:var(--ink); text-decoration:none; scroll-margin-inline:calc(var(--fade) + 8px);}
+.dish-tile img{display:block; width:100%; height:var(--tile-image); object-fit:cover;}
+.dish-tile-name,.dish-tile-facts{display:block; padding-inline:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.dish-tile-name{padding-top:12px; font-weight:600; font-size:15px; color:var(--brand-blue);}
+.dish-tile-facts{padding-block:2px 14px; font-size:13px; color:var(--muted);}
+[dir="rtl"] .dish-tile-name{text-align:right;}
+.dish-tile:hover .dish-tile-name{text-decoration:underline; text-underline-offset:3px;}
+.dish-tile:focus-visible{outline:3px solid var(--action-blue); outline-offset:2px;}
+.dish-marquee.is-moving .dish-marquee-rows{display:block; overflow:visible; padding:0;}
+.is-moving .dish-row{display:block; overflow:hidden; overflow:clip; padding-block:8px;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
+  mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);}
+.is-moving .dish-row:has(:focus-visible){-webkit-mask-image:none; mask-image:none;}
+.is-moving .dish-track{display:flex; width:max-content; animation:dish-flow calc(var(--count) * 5.8s) linear infinite; will-change:transform;}
+.is-moving .dish-row:nth-child(2) .dish-track{animation-direction:reverse;}
+@keyframes dish-flow{to{transform:translate3d(calc(var(--shift) * 50%),0,0);}}
+.dish-marquee.is-paused .dish-track,.dish-marquee.is-offscreen .dish-track,.dish-marquee-rows:focus-within .dish-track{animation-play-state:paused;}
+@media(hover:hover){.dish-marquee-rows:hover .dish-track{animation-play-state:paused;}}
+.dish-marquee-foot{display:flex; align-items:center; gap:14px 20px; margin-top:12px;}
+.dish-marquee-foot p{margin:0; font-size:14px; line-height:1.55; color:var(--muted);}
+.dish-marquee-toggle{display:inline-flex; align-items:center; gap:8px; flex:none; min-height:44px; min-width:44px; padding:0 16px; font:inherit; font-weight:600; color:var(--brand-blue); background:var(--white); border:1px solid var(--line-strong); border-radius:100px; cursor:pointer;}
+.dish-marquee-toggle[hidden]{display:none;}
+.dish-marquee-toggle svg{width:18px; height:18px;}
+.dish-marquee .icon-play,.dish-marquee.is-paused .icon-pause{display:none;}
+.dish-marquee.is-paused .icon-play{display:block;}
+@media(max-width:640px){
+  .dish-marquee{--tile:156px; --tile-gap:12px; --tile-image:104px;}
+  .is-moving .dish-track{animation-duration:calc(var(--count) * 4.5s);}
+  .dish-tile-name{font-size:14px;} .dish-tile-name,.dish-tile-facts{padding-inline:11px;} .dish-tile-facts{font-size:12px; white-space:normal;}
+  .dish-marquee-foot{align-items:flex-start; flex-direction:column;}
+}
+.school-category-tabs{scroll-margin-top:100px;}

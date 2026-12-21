@@ -3,7 +3,7 @@ const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const SQL = require('better-sqlite3');
 const { boot } = require('./helpers');
-const { client, close, file } = boot('copy');
+const { client, close, file, db } = boot('copy');
 const sql = new SQL(file);
 after(() => { sql.close(); close(); });
 
@@ -88,4 +88,18 @@ test('the contact form saves the message to inquiries', async () => {
   assert.match((await visitor(ok.location)).body, /Thank you\. Your message has been received\./);
   const row = sql.prepare("SELECT * FROM inquiries WHERE type='contact'").get();
   assert.deepEqual([row.contact_name, row.email, row.contact_role, row.message], ['Dana', 'dana@school.test', 'Parent', 'Please call me about lunch.']);
+});
+
+test('the homepage marquee lists every dish once, except No Drink, with thumbnails and category links', async () => {
+  const dishes = db.getMenuItems().filter(m => m.name !== 'No Drink');
+  for (const prefix of ['', '/ar']) {
+    const { body } = await client()(prefix || '/');
+    const tiles = body.match(/<a class="dish-tile"[^]*?<\/a>/g);
+    assert.equal(tiles.length, dishes.length);
+    assert.doesNotMatch(tiles.join(''), /No Drink/);
+    for (const tile of tiles) {
+      assert.match(tile, new RegExp(`href="${prefix}/parents#school-\\d+-panel-(main|side|drink|snack)"`));
+      assert.match(tile, /src="\/images\/menu\/thumbs\/[^"]+\.webp" alt="" width="400" height="400" loading="lazy"/);
+    }
+  }
 });

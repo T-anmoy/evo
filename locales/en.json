@@ -195,7 +195,6 @@
       "eyebrow": "On the menu",
       "heading": "Know what's on the plate.",
       "intro": "Dishes from The English School menu, with nutrition you can check first.",
-      "footnote": "Nutrition marked Estimated has not been confirmed by the kitchen yet.",
       "cta": "See the full menu"
     },
     "collectionProof": {
@@ -261,6 +260,14 @@
       "corporateTitle": "Corporate Meals",
       "corporateBody": "Discuss daily meals for your workplace.",
       "corporateCta": "Set up workplace meals"
+    },
+    "marquee": {
+      "label": "Dishes on the menu",
+      "pause": "Pause",
+      "play": "Play",
+      "protein": "{grams}g protein",
+      "portionNote": "Values are for the Junior portion, or Senior when that is the only size.",
+      "estimateNote": "They are estimates until our kitchen confirms them."
     }
   },
   "howItWorks": {

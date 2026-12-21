@@ -63,7 +63,12 @@
         if(active && !preference.matches) gsap.fromTo(panel,{opacity:0,y:8},{opacity:1,y:0,duration:0.22,ease:'power2.out',overwrite:true,clearProps:'opacity,transform'});
       }
     });
-    list.hidden = false; list.setAttribute('role', 'tablist'); select(0);
+    list.hidden = false; list.setAttribute('role', 'tablist');
+    // A link such as #school-3-panel-drink opens that category.
+    const fromHash = () => panels.findIndex(panel => '#' + panel.id === location.hash);
+    select(Math.max(0, fromHash()));
+    const followHash = () => { const index = fromHash(); if (index !== -1) { select(index); list.scrollIntoView(); } };
+    followHash(); window.addEventListener('hashchange', followHash);
     tabs.forEach((tab, index) => {
       tab.addEventListener('click', () => select(index));
       tab.addEventListener('keydown', event => {
