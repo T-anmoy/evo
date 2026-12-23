@@ -484,7 +484,13 @@
     "signUp": "Sign up",
     "errInvalid": "The login details are incorrect.",
     "errCivilId": "Enter a valid 12-digit Civil ID or school admin email.",
-    "errCivilIdFormat": "Enter a valid 12-digit Civil ID or school admin email."
+    "errCivilIdFormat": "Enter a valid 12-digit Civil ID or school admin email.",
+    "week": {
+      "label": "A school week of lunches",
+      "example": "Example week",
+      "heading": "Sunday to Thursday, lunch is planned.",
+      "body": "Book or change meals by Thursday for the week ahead."
+    }
   },
   "register": {
     "title": "Create your account",

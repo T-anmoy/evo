@@ -642,12 +642,21 @@ Sitemap: ${base}/sitemap.xml
 `);
 });
 
+// Five dishes from the live menu for the desktop login page. If any is missing,
+// the page falls back to the plain card.
+function weekDishes() {
+  const names = ['Butter Chicken & Saffron Rice', 'Margherita Pizza', 'Chicken Shawarma', 'Beef Kofta & Saffron Rice', 'Pomodoro Chicken Pasta'];
+  const rows = db.getMenuItems();
+  return names.map(name => rows.find(row => row.name === name)).filter(Boolean);
+}
 app.get(localizedRoutes('/login'), (req, res) => {
-  res.render('login', { error: null, errors: {}, parentId: req.session.parentId });
+  res.render('login', { weekDishes: weekDishes(), error: null, errors: {}, parentId: req.session.parentId });
 });
 
 app.post(localizedRoutes('/login'), loginLimiter, (req, res) => {
   const { civilId, password } = req.body;
+  // Keep what was typed when the login fails; the password is never sent back.
+  res.locals.typedId = typeof civilId === 'string' ? civilId.slice(0, 254) : '';
   if (isValidEmail(civilId)) {
     const email = civilId.trim().toLowerCase();
     const evoAdmin = db.findEvoAdminByEmail(email);
@@ -659,7 +668,7 @@ app.post(localizedRoutes('/login'), loginLimiter, (req, res) => {
     }
     const admin = db.findSchoolAdminByEmail(email);
     if (!admin || !bcrypt.compareSync(password || '', admin.passwordHash)) {
-      return res.render('login', { error: res.locals.t('login.errInvalid'), errors: {}, parentId: null });
+      return res.render('login', { weekDishes: weekDishes(), error: res.locals.t('login.errInvalid'), errors: {}, parentId: null });
     }
     return startAuthenticatedSession(req, res, session => {
       session.schoolAdminId = admin.id;
@@ -670,13 +679,13 @@ app.post(localizedRoutes('/login'), loginLimiter, (req, res) => {
   // database — the client-side check on this field can always be
   // bypassed by posting directly, so this is the one that actually holds.
   if (!isValidCivilId(civilId)) {
-    return res.render('login', { error: null, errors: { civilId: res.locals.t('login.errCivilIdFormat') }, parentId: null });
+    return res.render('login', { weekDishes: weekDishes(), error: null, errors: { civilId: res.locals.t('login.errCivilIdFormat') }, parentId: null });
   }
   const parent = db.findParentByCivilId((civilId || '').trim());
   if (!parent || !bcrypt.compareSync(password || '', parent.passwordHash)) {
     // Deliberately not attributed to one field — confirming which of the
     // two was wrong would help an attacker enumerate valid Civil IDs.
-    return res.render('login', { error: res.locals.t('login.errInvalid'), errors: {}, parentId: null });
+    return res.render('login', { weekDishes: weekDishes(), error: res.locals.t('login.errInvalid'), errors: {}, parentId: null });
   }
   // Carry the language they logged in with into the authenticated app,
   // which has no URL-based locale of its own (see the locale middleware).
@@ -777,12 +786,12 @@ app.post('/school-admin/login', loginLimiter, (req, res) => {
   // Same principle as the parent login's Civil ID check — reject an
   // obviously malformed email before ever querying the database.
   if (!isValidEmail(email)) {
-    return res.render('login', { error: null, errors: { email: res.locals.t('schoolAdminLogin.errEmailFormat') }, parentId: req.session.parentId });
+    return res.render('login', { weekDishes: weekDishes(), error: null, errors: { email: res.locals.t('schoolAdminLogin.errEmailFormat') }, parentId: req.session.parentId });
   }
   const admin = db.findSchoolAdminByEmail((email || '').trim().toLowerCase());
   if (!admin || !bcrypt.compareSync(password || '', admin.passwordHash)) {
     // Not attributed to one field, same reasoning as parent login.
-    return res.render('login', { error: res.locals.t('schoolAdminLogin.errInvalid'), errors: {}, parentId: req.session.parentId });
+    return res.render('login', { weekDishes: weekDishes(), error: res.locals.t('schoolAdminLogin.errInvalid'), errors: {}, parentId: req.session.parentId });
   }
   startAuthenticatedSession(req, res, (session) => {
     session.schoolAdminId = admin.id;

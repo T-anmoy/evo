@@ -4,8 +4,9 @@
 <%- include('partials/head', { title: t('meta.login.title'), description: t('meta.login.description') }) %>
 </head>
 <body>
-  <main id="main-content" class="auth-shell">
-    <section class="auth-card" aria-labelledby="login-title">
+<% const showWeek = typeof weekDishes !== 'undefined' && weekDishes.length === 5; %>
+  <main id="main-content" class="auth-shell<%= showWeek ? ' login-shell' : '' %>">
+    <section class="auth-card<%= showWeek ? ' login-card' : '' %>" aria-labelledby="login-title">
       <%- include('partials/auth-nav') %>
       <div class="logo"><%- include('partials/brand-logo', { variant: 'on-light' }) %></div>
       <h1 id="login-title"><%= t('login.title') %></h1>
@@ -20,13 +21,16 @@
            The fields belong to #loginForm (before </body>) through form="". */%>
         <section class="field <%= (typeof errors !== 'undefined' && errors.civilId) ? 'invalid' : '' %>">
           <label for="civilId"><%= t('login.labelCivilId') %></label>
-          <input form="loginForm" type="text" id="civilId" name="civilId" autocomplete="username" maxlength="254" data-validate="required" placeholder="<%= t('login.placeholderCivilId') %>" required aria-describedby="loginCivilIdHint civilId-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.civilId) ? 'true' : 'false' %>">
+          <input form="loginForm" type="text" id="civilId" name="civilId" value="<%= typeof typedId !== 'undefined' ? typedId : '' %>" autocomplete="username" maxlength="254" data-validate="required" placeholder="<%= t('login.placeholderCivilId') %>" required aria-describedby="loginCivilIdHint civilId-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.civilId) ? 'true' : 'false' %>">
           <div class="hint hint-secure" id="loginCivilIdHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><%= t('login.hintCivilId') %></span></div>
           <div class="field-error" id="civilId-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= (typeof errors !== 'undefined' && errors.civilId) || t('login.errCivilId') %></span></div>
         </section>
         <section class="field">
           <label for="password"><%= t('login.labelPassword') %></label>
-          <input form="loginForm" type="password" id="password" name="password" autocomplete="current-password" placeholder="<%= t('login.placeholderPassword') %>" required data-validate="required" aria-describedby="password-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.password) ? 'true' : 'false' %>">
+          <span class="password-field">
+            <input form="loginForm" type="password" id="password" name="password" autocomplete="current-password" placeholder="<%= t('login.placeholderPassword') %>" required data-validate="required" aria-describedby="password-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.password) ? 'true' : 'false' %>">
+            <button type="button" class="password-toggle" data-toggle-for="password" aria-label="<%= t('register.showPassword') %>" data-show-label="<%= t('register.showPassword') %>" data-hide-label="<%= t('register.hidePassword') %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </span>
           <div class="field-error" id="password-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= t('common.valRequired') %></span></div>
           <div style="text-align:end; margin-top:6px;"><a href="<%= localePath('/forgot-password') %>" style="color:var(--green-600); font-weight:600; font-size:15px;"><%= t('login.forgotPassword') %></a></div>
         </section>
@@ -34,6 +38,24 @@
 
       <div class="auth-foot"><%= t('login.noAccount') %> <a href="<%= localePath('/register') %>" style="color:var(--green-600); font-weight:600;"><%= t('login.signUp') %></a></div>
     </section>
+    <% if (showWeek) { %>
+    <aside class="login-week" aria-label="<%= t('login.week.label') %>">
+      <header class="login-week-head">
+        <span class="eyebrow on-dark"><%= t('login.week.example') %></span>
+        <h2><%= t('login.week.heading') %></h2>
+        <p><%= t('login.week.body') %></p>
+      </header>
+      <ul class="login-week-days">
+        <% weekDishes.forEach((dish, i) => { %>
+        <li style="--i:<%= i %>">
+          <img src="<%= dish.source_image %>" alt="" width="800" height="800" loading="lazy" decoding="async">
+          <span class="login-day"><%= new Intl.DateTimeFormat(lang === 'ar' ? 'ar-KW' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + i))) %></span>
+          <bdi class="login-dish"><%= dish.name %></bdi>
+        </li>
+        <% }) %>
+      </ul>
+    </aside>
+    <% } %>
   </main>
   <form id="loginForm" method="POST" action="<%= localePath('/login') %>" novalidate>
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
