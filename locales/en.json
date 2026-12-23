@@ -509,12 +509,12 @@
     "placeholderPhone": "e.g. +965 1234 5678",
     "errPhone": "Enter a valid phone number (8–15 digits, e.g. +965 1234 5678).",
     "labelPassword": "Password",
-    "placeholderPassword": "At least 8 characters",
+    "placeholderPassword": "8+ characters",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "errPassword": "At least 8 characters, with a letter, a number, and a special character.",
     "labelConfirmPassword": "Confirm Password",
-    "placeholderConfirmPassword": "Re-enter your password",
+    "placeholderConfirmPassword": "Re-enter password",
     "errConfirmPassword": "Passwords don't match.",
     "agreeTermsPre": "I agree to the",
     "agreeTermsLink": "Terms of Use",
@@ -523,7 +523,23 @@
     "errAgreeTerms": "You need to agree to the Terms of Use to create an account.",
     "errDuplicateCivilId": "An account with that Civil ID already exists — try logging in instead.",
     "haveAccount": "Have an account?",
-    "logIn": "Log in"
+    "logIn": "Log in",
+    "checks": {
+      "length": "8 characters",
+      "letter": "1 letter",
+      "number": "1 number",
+      "symbol": "1 symbol",
+      "met": "done",
+      "missing": "still needed",
+      "remaining": "Password still needs: {rules}",
+      "allMet": "Password meets all the rules."
+    },
+    "panel": {
+      "heading": "One account for all your children.",
+      "step1": "Create your account",
+      "step2": "Add your child",
+      "step3": "Choose their meals"
+    }
   },
   "forgotPassword": {
     "title": "Reset your password",

@@ -4,8 +4,8 @@
 <%- include('partials/head', { title: t('meta.register.title'), description: t('meta.register.description') }) %>
 </head>
 <body>
-  <main id="main-content" class="auth-shell">
-    <section class="auth-card" aria-labelledby="register-title" style="max-width:460px;">
+  <main id="main-content" class="auth-shell login-shell signup-shell">
+    <section class="auth-card login-card signup-card" aria-labelledby="register-title">
       <%- include('partials/auth-nav') %>
       <div class="logo"><%- include('partials/brand-logo', { variant: 'on-light' }) %></div>
       <h1 id="register-title"><%= t('register.title') %></h1>
@@ -18,6 +18,7 @@
       <form method="POST" action="<%= localePath('/register') %>" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <% var re = (typeof errors !== 'undefined' && errors) ? errors : {}; %>
+        <div class="signup-pair">
         <div class="field <%= re.name ? 'invalid' : '' %>">
           <label for="name"><%= t('register.labelName') %><span class="req">*</span></label>
           <input type="text" id="name" name="name" autocomplete="name" placeholder="<%= t('register.placeholderName') %>" maxlength="60" data-validate="name" value="<%= values ? values.name : '' %>" required aria-describedby="name-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.name) ? 'true' : 'false' %>">
@@ -28,6 +29,7 @@
           <input type="text" id="civilId" name="civilId" placeholder="<%= t('register.placeholderCivilId') %>" inputmode="numeric" autocomplete="username" maxlength="12" pattern="\d{12}" data-validate="civilid" value="<%= values ? values.civilId : '' %>" required aria-describedby="civilIdHint civilId-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.civilId) ? 'true' : 'false' %>">
           <div class="hint hint-secure" id="civilIdHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><%= t('register.hintCivilId') %></span></div>
           <div class="field-error" id="civilId-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= re.civilId || t('register.errCivilId') %></span></div>
+        </div>
         </div>
         <div class="form-row">
           <div class="field <%= re.email ? 'invalid' : '' %>">
@@ -41,14 +43,18 @@
             <div class="field-error" id="phone-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= re.phone || t('register.errPhone') %></span></div>
           </div>
         </div>
+        <div class="signup-pair">
         <div class="field <%= re.password ? 'invalid' : '' %>">
-          <p class="hint" id="passwordHint"><%= t('register.errPassword') %></p>
           <label for="password"><%= t('register.labelPassword') %><span class="req">*</span></label>
           <div class="password-field">
             <input type="password" id="password" name="password" aria-describedby="passwordHint password-error" autocomplete="new-password" placeholder="<%= t('register.placeholderPassword') %>" data-validate="password" required aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.password) ? 'true' : 'false' %>">
             <button type="button" class="password-toggle" data-toggle-for="password" aria-label="<%= t('register.showPassword') %>" data-show-label="<%= t('register.showPassword') %>" data-hide-label="<%= t('register.hidePassword') %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
+          <ul class="password-checks" id="passwordHint" data-for="password" data-met="<%= t('register.checks.met') %>" data-missing="<%= t('register.checks.missing') %>" data-remaining="<%= t('register.checks.remaining', { rules: '__RULES__' }) %>" data-all-met="<%= t('register.checks.allMet') %>">
+            <% ['length', 'letter', 'number', 'symbol'].forEach(rule => { %><li data-rule="<%= rule %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><span data-rule-name><%= t('register.checks.' + rule) %></span><span class="sr-only" data-rule-state></span></li><% }) %>
+          </ul>
           <div class="field-error" id="password-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= re.password || t('register.errPassword') %></span></div>
+          <p class="sr-only" role="status" id="passwordStatus"></p>
         </div>
         <div class="field <%= re.confirmPassword ? 'invalid' : '' %>">
           <label for="confirmPassword"><%= t('register.labelConfirmPassword') %><span class="req">*</span></label>
@@ -57,6 +63,7 @@
             <button type="button" class="password-toggle" data-toggle-for="confirmPassword" aria-label="<%= t('register.showPassword') %>" data-show-label="<%= t('register.showPassword') %>" data-hide-label="<%= t('register.hidePassword') %>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <div class="field-error" id="confirmPassword-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><%= re.confirmPassword || t('register.errConfirmPassword') %></span></div>
+        </div>
         </div>
         <div class="field <%= re.agreeTerms ? 'invalid' : '' %>" data-consent="true">
           <input type="checkbox" id="agreeTerms" name="agreeTerms" data-validate="required" <%= !values || values.agreeTerms ? 'checked' : '' %> required aria-describedby="agreeTerms-error" aria-invalid="<%= (typeof errors !== 'undefined' && errors && errors.agreeTerms) ? 'true' : 'false' %>">
@@ -67,6 +74,19 @@
       </form>
       <div class="auth-foot"><%= t('register.haveAccount') %> <a href="<%= localePath('/login') %>" style="color:var(--green-600); font-weight:600;"><%= t('register.logIn') %></a></div>
     </section>
+    <aside class="login-week signup-panel" aria-labelledby="signup-panel-title">
+      <header class="login-week-head">
+        <h2 id="signup-panel-title"><%= t('register.panel.heading') %></h2>
+      </header>
+      <figure class="signup-photo">
+        <img src="/images/hero-desktop.webp" alt="<%= t('home.hero.imgAlt') %>" width="1344" height="1800" loading="lazy" decoding="async">
+      </figure>
+      <ol class="signup-steps">
+        <% [1, 2, 3].forEach(n => { %>
+        <li style="--i:<%= n - 1 %>"<%- n === 1 ? ' aria-current="step"' : '' %>><span class="signup-step-no" aria-hidden="true"><%= new Intl.NumberFormat(lang === 'ar' ? 'ar-KW' : 'en-GB').format(n) %></span><span><%= t('register.panel.step' + n) %></span></li>
+        <% }) %>
+      </ol>
+    </aside>
   </main>
   <%- include('partials/terms-dialog', { payment: false }) %>
   <script src="/js/terms-dialog.js" defer></script>

@@ -2445,3 +2445,61 @@ span.password-field{display:block;}
   @keyframes login-rise{from{opacity:0; transform:translateY(12px);}}
   @keyframes login-deal{from{opacity:0; transform:translateY(28px) scale(.97);}}
 }
+
+/* ---------- Sign up: same frame as login, with the steps that follow ---------- */
+.signup-card{max-width:460px;}
+.password-checks{list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,auto); justify-content:start; gap:6px 20px;}
+.password-checks li{position:relative; display:flex; align-items:center; gap:7px; font-size:14px; line-height:1.4; color:var(--muted); white-space:nowrap;}
+.password-checks svg{flex:none; width:18px; height:18px; padding:3px; border-radius:50%; border:1.5px solid var(--border-input); color:transparent;}
+.password-checks .is-met{color:var(--green-700); font-weight:600;}
+.password-checks .is-met svg{background:var(--green-600); border-color:var(--green-600); color:var(--white);}
+.field.invalid .password-checks li:not(.is-met){color:var(--error-text);}
+.field.invalid .password-checks li:not(.is-met) svg{border-color:var(--error-text);}
+.field.invalid .password-checks + .field-error{display:none;}
+@media (min-width:1024px){
+  .signup-shell{grid-template-columns:minmax(500px,1fr) minmax(0,1fr);}
+  .signup-card{max-width:560px; padding:16px 28px 16px 12px;}
+  [dir="rtl"] .signup-card{padding:16px 12px 16px 28px;}
+  .signup-card .auth-nav{margin-bottom:clamp(8px,3vh,32px);}
+  .signup-card .logo{margin-bottom:18px;}
+  .signup-card .sub{margin-bottom:24px;}
+  .signup-pair{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start;}
+  .signup-card input:not([type="checkbox"]){min-height:50px;}
+  .signup-card input[type="checkbox"]{min-height:0;}
+  .signup-card .password-toggle{height:50px;}
+  .signup-card input::placeholder{text-overflow:ellipsis;}
+  .signup-photo{flex:1; min-height:0; margin:0; overflow:hidden; border-radius:18px; background:var(--green-900);}
+  .signup-photo img{width:100%; height:100%; object-fit:cover; object-position:50% 38%;}
+  .signup-steps{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));}
+  .signup-steps li{position:relative; display:flex; flex-direction:column; gap:10px; padding-inline-end:12px; font:600 15px/1.35 var(--font-body); color:var(--white);}
+  .signup-steps li:not(:last-child)::before{content:""; position:absolute; top:19px; inset-inline:48px 8px; height:2px; background:var(--green-300);}
+  .signup-step-no{display:grid; place-items:center; width:40px; height:40px; border-radius:50%; border:2px solid var(--green-300); font:700 16px/1 var(--font-heading);}
+  .signup-steps [aria-current] .signup-step-no{background:var(--yellow-400); border-color:var(--yellow-400); color:var(--green-900);}
+}
+@media (min-width:1024px) and (max-height:800px){
+  .signup-card{padding-block:0;}
+  .signup-card .auth-nav{margin-bottom:0;}
+  .signup-card .logo{margin-bottom:6px;}
+  .signup-card .sub{margin-bottom:10px;}
+  .signup-card .field, .signup-card .form-row{margin-bottom:10px;}
+  .signup-card .form-row .field{margin-bottom:0;}
+  .signup-card input:not([type="checkbox"]), .signup-card .btn-primary{min-height:44px;}
+  .signup-card input:not([type="checkbox"]){padding-block:8px;}
+  .signup-card .password-toggle{height:44px;}
+  .signup-card .password-checks{margin-top:6px; gap:2px 20px;}
+  .signup-card .auth-foot{margin-top:8px;}
+}
+@media (min-width:1024px) and (max-height:680px){
+  .signup-card .sub{display:none;}
+  .signup-card h1{margin-bottom:10px;}
+}
+@media (prefers-reduced-motion:no-preference){
+  .password-checks svg{transition:background-color .2s var(--ease-out), border-color .2s var(--ease-out);}
+}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
+  .signup-photo{animation:login-deal .7s var(--ease-out) 120ms both;}
+  .signup-steps li{animation:login-rise .5s var(--ease-out) calc(420ms + var(--i)*160ms) both;}
+  .signup-steps li::before{transform-origin:left; animation:signup-line .5s var(--ease-out) calc(620ms + var(--i)*160ms) both;}
+  [dir="rtl"] .signup-steps li::before{transform-origin:right;}
+  @keyframes signup-line{from{transform:scaleX(0);}}
+}

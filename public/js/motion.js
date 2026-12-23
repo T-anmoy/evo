@@ -403,6 +403,44 @@
     });
   }
 
+  // ---------- password rules that tick as they are met ----------
+  function initPasswordChecks() {
+    var rules = {
+      length: function (v) { return v.length >= 8; },
+      letter: function (v) { return /[A-Za-z]/.test(v); },
+      number: function (v) { return /\d/.test(v); },
+      symbol: function (v) { return /[^A-Za-z0-9\s]/.test(v); }
+    };
+    document.querySelectorAll('.password-checks').forEach(function (list) {
+      var input = document.getElementById(list.getAttribute('data-for'));
+      if (!input) return;
+      // Screen readers hear each rule's state, and a short summary once typing pauses.
+      var status = document.getElementById(input.id + 'Status');
+      var comma = document.documentElement.lang === 'ar' ? '، ' : ', ';
+      var timer;
+      function update() {
+        var missing = [];
+        list.querySelectorAll('li').forEach(function (li) {
+          var met = rules[li.getAttribute('data-rule')](input.value);
+          li.classList.toggle('is-met', met);
+          li.querySelector('[data-rule-state]').textContent = comma + (met ? list.dataset.met : list.dataset.missing);
+          if (!met) missing.push(li.querySelector('[data-rule-name]').textContent);
+        });
+        return missing;
+      }
+      input.addEventListener('input', function () {
+        var missing = update();
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (!status) return;
+          status.textContent = !input.value ? '' : missing.length
+            ? list.dataset.remaining.replace('__RULES__', missing.join(comma)) : list.dataset.allMet;
+        }, 800);
+      });
+      update();
+    });
+  }
+
   function initCollection() {
     loops = Array.prototype.slice.call(document.querySelectorAll('.collection-example .tap-demo'));
     loops.forEach(function (demo) { demo.classList.toggle('is-looping', !reduced()); });
@@ -415,6 +453,7 @@
     initGenericValidation();
     initSubmitFeedback();
     initPasswordToggles();
+    initPasswordChecks();
     initFooterActiveLink();
     // After every other class write above, so its single rect-read pass
     // flushes layout once, on final markup.
