@@ -52,8 +52,8 @@ test('Arabic month validation stays Arabic',async()=>{
  assert.equal(r.status,422);assert.match(r.body,/اختر من شهر واحد/);
 });
 
-test('Terms starts checked, remains required, and a deselected POST is rejected and retained',async()=>{
- const initial=await request('/register');assert.match(initial.body,/<input[^>]+id="agreeTerms"[^>]+checked[^>]+required/);
+test('Terms starts empty, is required, and a deselected POST is rejected and retained',async()=>{
+ const initial=await request('/register');const box=initial.body.match(/<input[^>]+id="agreeTerms"[^>]*>/)[0];assert.match(box,/\brequired\b/);assert.ok(!/\bchecked\b/.test(box));assert.match(initial.body,/data-terms-agree disabled/);
  const fields={name:'Audit Parent',civilId:'999999999999',email:'audit@example.test',phone:'99999999',password:'Audit-test123!',confirmPassword:'Audit-test123!'};
  const rejected=await request('/register',fields);
  assert.match(rejected.body,/aria-invalid="true"/);
@@ -61,6 +61,9 @@ test('Terms starts checked, remains required, and a deselected POST is rejected 
  assert.equal(db.findParentByCivilId(fields.civilId),undefined);
  const retained=await request('/register',{...fields,email:'bad',agreeTerms:'on'});
  assert.match(retained.body,/<input[^>]+id="agreeTerms"[^>]+checked/);
+});
+test('Password help starts the message for the parent',async()=>{
+ for(const [prefix,word] of [['','reset'],['/ar','كلمة']]){const r=await request(prefix+'/forgot-password');assert.match(r.body,/wa\.me\/96599570836\?text=/);assert.ok(decodeURIComponent(r.body.match(/\?text=([^"]+)/)[1]).includes(word));}
 });
 test('Password help gives real contact details and no form that pretends to send email',async()=>{
  for(const prefix of ['','/ar']){

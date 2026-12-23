@@ -2503,3 +2503,26 @@ span.password-field{display:block;}
   [dir="rtl"] .signup-steps li::before{transform-origin:right;}
   @keyframes signup-line{from{transform:scaleX(0);}}
 }
+
+/* Sign-up Terms: agree once the end is reached. */
+.terms-dialog-consent{display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:12px 16px; padding-top:14px; border-top:1px solid var(--line);}
+.terms-dialog-consent p{margin:0; margin-inline-end:auto; font-size:15px; color:var(--muted);}
+.terms-dialog [data-open-sections] .faq-summary{pointer-events:none;}
+.terms-dialog [data-open-sections] .faq-summary > svg, .terms-dialog [data-open-sections] .faq-summary > span[aria-hidden]{display:none;}
+.terms-dialog-consent .btn:disabled{opacity:1; background:var(--cream); color:var(--muted); border:1px solid var(--line); box-shadow:none; cursor:not-allowed;}
+
+/* ---------- Forgot password: same frame, showing what to send ---------- */
+@media (min-width:1024px){
+  .help-card .auth-contact{text-align:start;}
+  .help-card .btn{min-height:54px;}
+  .help-chat{flex:1; min-height:0; margin:0; display:flex; flex-direction:column; justify-content:center; gap:14px;}
+  .help-chat figcaption{font:600 14px/1.4 var(--font-body); color:var(--green-200);}
+  .help-chat blockquote{margin:0; max-width:20em; padding:clamp(24px,2.6vw,44px); border-radius:28px; border-end-start-radius:6px; background:var(--cream); color:var(--green-900); font:500 clamp(20px,2.1vw,32px)/1.45 var(--font-body);}
+  .help-blank{display:inline-block; width:6.5em; height:1em; border-bottom:3px solid var(--yellow-500); vertical-align:baseline;}
+}
+@media (min-width:1024px) and (max-height:760px){
+  .help-card .auth-contact{margin:4px 0 10px;}
+}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
+  .help-chat{animation:login-deal .7s var(--ease-out) 120ms both;}
+}

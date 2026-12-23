@@ -143,6 +143,8 @@
       var content = item.querySelector('.faq-content');
       var list = item.closest('.faq-list');
       if (!button || !content || !list) return;
+      // Sign-up shows every section open, so reaching the end means seeing them all.
+      if (item.closest('[data-open-sections]')) { button.tabIndex = -1; return; }
       list.classList.add('faq-enhanced');
       if (!groups.has(list)) groups.set(list, []);
       var group = groups.get(list);
@@ -303,6 +305,13 @@
       // empty/unchecked with no error shown at all.
       var civilIdFields = matching('[data-validate="civilid"]');
       var requiredCheckboxes = matching('input[type="checkbox"][required]');
+      requiredCheckboxes.forEach(function (input) {
+        input.addEventListener('change', function () {
+          if (!input.checked) return;
+          input.setAttribute('aria-invalid', 'false');
+          input.closest('.field').classList.remove('invalid');
+        });
+      });
       form.addEventListener('submit', function (e) {
         var allValid = true;
         var firstInvalid = null;

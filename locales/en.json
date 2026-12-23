@@ -520,7 +520,7 @@
     "agreeTermsLink": "Terms of Use",
     "submit": "Create Account",
     "errAllFields": "All fields are required.",
-    "errAgreeTerms": "You need to agree to the Terms of Use to create an account.",
+    "errAgreeTerms": "Read the Terms of Use, then agree to create your account.",
     "errDuplicateCivilId": "An account with that Civil ID already exists — try logging in instead.",
     "haveAccount": "Have an account?",
     "logIn": "Log in",
@@ -546,7 +546,16 @@
     "backToLogin": "Back to log in",
     "body": "Contact Evo Meals and we will help you reset your password. Please include the name on your account. Never send us your password.",
     "whatsapp": "Message us on WhatsApp",
-    "email": "Email us"
+    "email": "Email us",
+    "subject": "Password help",
+    "message": "Hello Evo Meals, please help me reset my password. The name on my account is:",
+    "panel": {
+      "heading": "We'll help you back in.",
+      "example": "Example message",
+      "step1": "Message us",
+      "step2": "We help you reset",
+      "step3": "Log in again"
+    }
   },
   "dashboard": {
     "eyebrow": "Welcome back",
@@ -956,7 +965,9 @@
     "close": "Close",
     "englishNote": "The Terms are currently available in English.",
     "accept": "Accept",
-    "decline": "Decline"
+    "decline": "Decline",
+    "readHint": "Scroll to the end to agree.",
+    "agree": "I agree"
   },
   "corporate": {
     "hero": {
