@@ -15,3 +15,8 @@ test('sign up shows the four password rules and the three steps in both language
     for (const key of ['heading', 'step1', 'step2', 'step3']) assert.ok(panel[key], `${lang} ${key}`);
   }
 });
+
+test('the Arabic phone example keeps the number in left-to-right order', () => {
+  const { placeholderPhone, errPhone } = JSON.parse(read('locales/ar.json')).register;
+  for (const text of [placeholderPhone, errPhone]) assert.ok(text.replaceAll('\u00a0', ' ').includes('\u2066+965 1234 5678\u2069'), text);
+});
